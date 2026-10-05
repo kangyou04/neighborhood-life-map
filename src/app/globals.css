@@ -63,3 +63,5 @@ body:has(.map-layout) .header-inner{max-width:none;padding-top:12px;padding-bott
 .map-categories>.chips{touch-action:pan-x;user-select:none;cursor:grab}.map-categories>.chips:active{cursor:grabbing}.map-categories>.chips .chip{-webkit-user-drag:none}@media(max-width:760px){.map-categories>.chips{overflow-x:auto;overflow-y:hidden;flex-wrap:nowrap;scroll-behavior:auto}.map-categories>.chips>.chip{flex:0 0 auto}}
 
 body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:760px){.map-results{bottom:calc(78px + env(safe-area-inset-bottom))}.map-layout .map-popup,.map-layout .map-popup.subway-popup{bottom:calc(82px + env(safe-area-inset-bottom))}.map-layout .map-locate{bottom:calc(120px + env(safe-area-inset-bottom))}}
+
+@media(min-width:761px){.map-categories{position:absolute;inset:0;pointer-events:none;z-index:550}.map-categories>.chips{pointer-events:auto}.map-layout>.map-area{grid-column:2;grid-row:1}}
