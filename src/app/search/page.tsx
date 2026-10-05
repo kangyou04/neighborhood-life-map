@@ -9,7 +9,7 @@ import { NearbyButton } from "@/components/nearby-button";
 import { searchFacilities,PAGE_SIZE,childcareSubtypes } from "@/services/facilities";
 import { parseSearch } from "@/lib/categories";
 import { searchSchema } from "@/lib/validation";
-export const metadata={title:"시설 검색",robots:{index:false,follow:true}};
+export const metadata={title:"시설 검색",robots:{index:false,follow:true},alternates:{canonical:"/search"}};
 export default async function SearchPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const raw=await searchParams;const parsed=searchSchema.safeParse(raw);
   if(!parsed.success)return <div className="page-shell"><h1><Text>{"검색 조건을 확인해 주세요"}</Text></h1><p><Text>{"검색어는 120자 이하, 주변 반경은 500m·1km·3km로 설정할 수 있습니다."}</Text></p><SearchForm/></div>;
