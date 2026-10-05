@@ -21,3 +21,9 @@ UNION ALL SELECT '/region/'||region_id||'/free-exhibition',max(updated_at) FROM 
 const unique=`SELECT path,max(modified) AS modified FROM (${urlQuery}) links GROUP BY path`;
 export async function sitemapCount(){const result=await getPool().query(`SELECT count(*)::int AS n FROM (${unique}) urls`,[todayKorea()]);return Number(result.rows[0].n);}
 export async function sitemapUrls(offset=0,limit=10000):Promise<{path:string;modified?:string}[]>{const result=await getPool().query(`${unique} ORDER BY path LIMIT $2 OFFSET $3`,[todayKorea(),limit,offset]);return result.rows.map(r=>({path:r.path,modified:r.modified?new Date(r.modified).toISOString():undefined}));}
+export async function homepageDiscovery(){
+ const [categories,regions]=await Promise.all([
+  getPool().query<{category:string;path:string}>(`SELECT DISTINCT ON (split_part(path,'/',4)) split_part(path,'/',4) AS category,path FROM (${unique}) urls LEFT JOIN regions r ON r.id=split_part(path,'/',3) WHERE path ~ '^/region/[^/]+/(free|police|fire|childcare|museum|art-museum|free-exhibition|subway|shade|snow-box)$' ORDER BY split_part(path,'/',4),(r.sigungu IS NULL) DESC,r.name,path`,[todayKorea()]),
+  getPool().query<{slug:string;name:string;count:number}>(`SELECT r.slug,r.name,count(f.id)::int AS count FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE f.coordinate_quality NOT IN ('SUSPECT','INVALID') AND NOT(f.category='CHILDCARE' AND COALESCE(f.attributes->>'운영상태','')='폐지') AND (f.source_id='seoul-subway' OR COALESCE(NULLIF(trim(f.road_address),''),NULLIF(trim(f.jibun_address),''),NULLIF(trim(f.address_detail),'')) IS NOT NULL) GROUP BY r.id HAVING count(f.id)>=10 ORDER BY count(f.id) DESC,r.slug LIMIT 6`)
+ ]);return {categories:categories.rows,regions:regions.rows};
+}
