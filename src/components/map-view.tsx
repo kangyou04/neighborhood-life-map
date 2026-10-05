@@ -53,7 +53,7 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
       }catch(e){if((e as Error).name!=="AbortError"&&!disposed)setStatus("시설 정보를 불러오지 못했습니다. 기존 표시를 유지합니다.");}
     }
     leafletProvider.create(container.current,(bounds,zoom)=>{lastBounds=bounds;lastZoom=zoom;callbacks.current.onBounds?.(bounds);clearTimeout(timer);timer=setTimeout(()=>request(bounds,zoom),400);},initAbort.signal).then(h=>{
-      if(disposed){h.destroy();return;}localHandle=h;handle.current=h;h.setFacilities(initial.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);h.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);if(viewport)h.fitBounds(viewport.split(",").map(Number) as Bounds);else if(options.current.query||options.current.region)h.fitFacilities(initial.current);
+      if(disposed){h.destroy();return;}localHandle=h;handle.current=h;h.setFacilities(initial.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);h.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);if(viewport)h.fitBounds(viewport.split(",").map(Number) as Bounds);else if(!interactive||options.current.query||options.current.region)h.fitFacilities(initial.current);
       if(lat!==undefined&&lng!==undefined)h.moveTo(lat,lng);
       else if(!viewport&&interactive&&!options.current.query&&!options.current.region){
         locateMap(h,navigator.geolocation,setLocationMessage,()=>!disposed);
