@@ -16,8 +16,10 @@ export async function GET(request:Request) {
   const effective=await resolveStationSearch(input.data);
   const eventMode=!input.data.categories&&parseSearch(input.data.q,input.data.category).eventSearch;
   const events=eventMode?await searchEvents(effective,undefined,undefined,limit):null;
-  const result=events?{facilities:events.events.map(exhibitionFacility),regions:[],total:events.total,page:input.data.page,available:events.available}:await searchFacilities(effective,undefined,limit);
-  const aggregates=zoom!==undefined&&!eventMode&&result.available?await mapAggregates(effective,zoom):undefined;
+  const [result,aggregates]=await Promise.all([
+    events?Promise.resolve({facilities:events.events.map(exhibitionFacility),regions:[],total:events.total,page:input.data.page,available:events.available}):searchFacilities(effective,undefined,limit),
+    zoom!==undefined&&!eventMode?mapAggregates(effective,zoom):Promise.resolve(undefined),
+  ]);
   return NextResponse.json({...result,aggregates},{status:result.available?200:503,headers:{"Cache-Control":input.data.lat!==undefined?"private, no-store":"public, max-age=30, stale-while-revalidate=60"}});
   } catch {return NextResponse.json({error:"Facilities unavailable"},{status:503,headers:{"Cache-Control":"no-store"}});}
 }

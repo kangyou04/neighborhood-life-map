@@ -28,6 +28,7 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
   useEffect(()=>{
     if(!container.current)return;
     const initAbort=new AbortController();let disposed=false;let timer:ReturnType<typeof setTimeout>;let abort:AbortController|undefined;let localHandle:MapHandle|null=null;let lastBounds:Bounds|undefined;let lastZoom=12;
+    const resultCache=new Map<string,{at:number;result:{facilities:Facility[];total:number;aggregates?:MapAggregate[]}}>();
     refresh.current=()=>{clearTimeout(timer);if(lastBounds)void request(lastBounds,lastZoom);};
     async function request(bounds:Bounds,zoom:number) {
       if(!interactive)return;abort?.abort();abort=new AbortController();const requestAbort=abort;
@@ -36,9 +37,11 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
       if(values.query)params.set("q",values.query);if(values.category)params.set("category",values.category);if(values.categories)params.set("categories",values.categories);
       if(values.lat!==undefined&&values.lng!==undefined){params.set("lat",String(values.lat));params.set("lng",String(values.lng));params.set("radius",String(values.radius||1000));}
       try {
-        const response=await fetch(`/api/facilities?${params}`,{signal:requestAbort.signal});
-        if(!response.ok)throw new Error("unavailable");
-        const result=await response.json() as {facilities:Facility[];total:number;aggregates?:MapAggregate[]};if(disposed||requestAbort.signal.aborted)return;
+        const cacheKey=params.toString(),cached=resultCache.get(cacheKey);
+        let result:{facilities:Facility[];total:number;aggregates?:MapAggregate[]};
+        if(cached&&Date.now()-cached.at<30000)result=cached.result;
+        else{const response=await fetch(`/api/facilities?${params}`,{signal:requestAbort.signal});if(!response.ok)throw new Error("unavailable");result=await response.json();if(disposed||requestAbort.signal.aborted)return;if(resultCache.size>=20)resultCache.delete(resultCache.keys().next().value!);resultCache.set(cacheKey,{at:Date.now(),result});}
+        if(disposed||requestAbort.signal.aborted)return;
         if(filterChanged.current){setSelected(null);filterChanged.current=false;}
         displayedRows.current=result.facilities;
         displayedAggregates.current=result.aggregates||null;

@@ -49,7 +49,7 @@ export async function searchFacilities(raw:unknown,regionId?:string,limit=PAGE_S
   const input=await resolveStationSearch(searchSchema.parse(raw)); const query=buildFacilityQuery(input,regionId,limit);
   try {
     const db=getDb();
-    const rows=await db.execute(query.query); const counts=await db.execute(query.count);
+    const [rows,counts]=await Promise.all([db.execute(query.query),db.execute(query.count)]);
     let regions:Region[]=[];
     if(input.q.trim() && input.lat===undefined) {
       const terms=parseSearch(input.q,input.category).terms;

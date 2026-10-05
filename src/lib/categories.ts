@@ -1,6 +1,6 @@
 import { normalizeSearchLanguage } from "./search-language";
 export const categories = [
-  {key:"subway",category:"SUBWAY_STATION",label:"지하철",description:"역·노선·실시간 도착",icon:"layers",color:"blue",aliases:["지하철","지하철역","역"]},
+  {key:"subway",category:"SUBWAY_STATION",label:"지하철",description:"역·노선·실시간 도착",icon:"train",color:"blue",aliases:["지하철","지하철역","역"]},
   { key: "free", category: "PUBLIC_FACILITY", label: "무료시설", description: "함께 쓰는 공공 공간", icon: "building", color: "green", aliases: ["무료", "무료시설", "공공시설"] },
   { key: "police", category: "POLICE", label: "경찰", description: "우리 동네를 지키는 곳", icon: "shield", color: "blue", aliases: ["경찰", "경찰서", "지구대", "파출소"] },
   { key: "fire", category: "FIRE_STATION", label: "소방·119", description: "소방서·119안전센터 찾기", icon: "flame", color: "red", aliases: ["소방", "소방서"] },
@@ -9,8 +9,8 @@ export const categories = [
   { key: "snow-box", category: "SNOW_BOX", label: "제설함", description: "눈 오는 날 필요한 곳", icon: "snow", color: "cyan", aliases: ["제설", "제설함"] },
   { key: "childcare", category: "CHILDCARE", label: "어린이집", description: "아이와 함께하는 동네", icon: "building", color: "orange", aliases: ["어린이집", "보육"] },
   { key: "museum", category: "MUSEUM", label: "박물관", description: "동네에서 만나는 역사", icon: "building", color: "green", aliases: ["박물관"] },
-  { key: "art-museum", category: "ART_MUSEUM", label: "미술관", description: "가까이에서 만나는 예술", icon: "layers", color: "purple", aliases: ["미술관"] },
-  { key: "culture", category: "CULTURAL_FACILITY", label: "문화", description: "박물관·미술관·전시", icon: "layers", color: "purple", aliases: ["문화", "문화시설"] },
+  { key: "art-museum", category: "ART_MUSEUM", label: "미술관", description: "가까이에서 만나는 예술", icon: "painting", color: "purple", aliases: ["미술관"] },
+  { key: "culture", category: "CULTURAL_FACILITY", label: "문화", description: "박물관·미술관·전시", icon: "theater", color: "purple", aliases: ["문화", "문화시설"] },
   { key: "community-center", category: "COMMUNITY_CENTER", label: "주민센터", description: "가까운 동 주민센터", icon: "building", color: "blue", aliases: ["주민센터", "동주민센터", "동사무소", "행정복지센터"] },
   { key: "district-office", category: "DISTRICT_OFFICE", label: "구청", description: "우리 지역 구청", icon: "building", color: "green", aliases: ["구청"] },
 ] as const;
