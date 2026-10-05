@@ -67,6 +67,7 @@ body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:76
 @media(min-width:761px){.map-categories{position:absolute;inset:0;pointer-events:none;z-index:550}.map-categories>.chips{pointer-events:auto}.map-layout>.map-area{grid-column:2;grid-row:1}}
 
 /* Desktop map rail; search and results open alongside the map. */
+.cluster-members{display:grid;gap:6px;min-width:180px}.cluster-members button{border:1px solid var(--line);border-radius:7px;padding:8px 10px;background:white;color:var(--ink);text-align:left;font:inherit}.cluster-members button:hover{background:var(--soft)}
 @media(min-width:761px){body:has(.map-layout) .site-footer{padding:8px 32px 12px}body:has(.map-layout) .site-footer p{margin:3px 0}}
 .desktop-panel-toggle,.desktop-panel-edge{display:none}
 .desktop-page-scroll,.desktop-map-credit,.mobile-map-credit{display:none}

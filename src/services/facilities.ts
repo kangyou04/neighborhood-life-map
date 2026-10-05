@@ -92,7 +92,7 @@ export async function mapAggregates(input:SearchInput,zoom:number){
  const bounds=input.bbox?.split(",").map(Number);
  const cell=Math.max(40075016.686/2**zoom*64/256,bounds?(bounds[2]-bounds[0])*111320/30:0,bounds?(bounds[3]-bounds[1])*111320/30:0);
  const grouping=zoom<=11?sql`COALESCE(f.sigungu,'미확인')`:sql`concat(floor(ST_X(ST_Transform(f.location::geometry,3857))/${cell}),':',floor(ST_Y(ST_Transform(f.location::geometry,3857))/${cell}))`;
- const result=await getDb().execute(sql`SELECT ${grouping} AS key,count(*)::int AS count,avg(f.latitude)::float8 AS latitude,avg(f.longitude)::float8 AS longitude,min(f.longitude)::float8 AS west,min(f.latitude)::float8 AS south,max(f.longitude)::float8 AS east,max(f.latitude)::float8 AS north,CASE WHEN count(*)=1 THEN min(f.id::text) ELSE NULL END AS facility_id FROM facilities f ${clause} GROUP BY 1 ORDER BY key`);
+ const result=await getDb().execute(sql`SELECT ${grouping} AS key,count(*)::int AS count,avg(f.latitude)::float8 AS latitude,avg(f.longitude)::float8 AS longitude,min(f.longitude)::float8 AS west,min(f.latitude)::float8 AS south,max(f.longitude)::float8 AS east,max(f.latitude)::float8 AS north,CASE WHEN count(*)=1 THEN min(f.id::text) ELSE NULL END AS facility_id,CASE WHEN count(*)<=100 THEN jsonb_agg(jsonb_build_object('id',f.id,'name',f.name) ORDER BY f.name,f.id) ELSE NULL END AS members FROM facilities f ${clause} GROUP BY 1 ORDER BY key`);
  return serialize(result.rows);
 }
 
