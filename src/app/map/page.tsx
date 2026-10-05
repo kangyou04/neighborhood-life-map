@@ -18,5 +18,5 @@ export default async function MapPage({searchParams}:{searchParams:Promise<Recor
   if(!input.categories&&category)input.category=category.key;
   if(input.category==="119")input.category="fire";
   const result=await searchFacilities(input,undefined,60);
-  return <MapExplorer key={JSON.stringify(input)} initial={result} input={input} subtypes={input.category==="childcare"||input.categories==="childcare"?await childcareSubtypes():[]}/>;
+  return <MapExplorer key={JSON.stringify(input)} initial={result} input={input} subtypes={await childcareSubtypes()}/>;
 }
