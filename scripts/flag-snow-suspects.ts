@@ -1,0 +1,4 @@
+import './env';
+import {readFile} from 'node:fs/promises';
+import {getPool} from '../src/db/connection';
+const p=getPool();try{const r=JSON.parse(await readFile('docs/data-quality/snow-baseline.json','utf8'));const ids=[...new Set([...r.outside.map((x:{id:string})=>x.id),...r.address_check.controls.filter((x:{distance_m:number})=>x.distance_m>=300).map((x:{id:string})=>x.id)])];const result=await p.query("UPDATE facilities SET coordinate_quality='SUSPECT',attributes=attributes||jsonb_build_object('좌표검토','서울 공식 경계 밖 또는 동일 도로명·번지의 다른 공식 좌표와 300m 이상 차이: 위치 재검토 필요') WHERE source_id='snow' AND id=ANY($1::uuid[])",[ids]);console.log(JSON.stringify({marked_suspect:result.rowCount,preserved_total:(await p.query("SELECT count(*)::int AS n FROM facilities WHERE source_id='snow'")).rows[0].n}));}finally{await p.end();}

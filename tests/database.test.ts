@@ -1,0 +1,47 @@
+import "../scripts/env";
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+import { randomUUID } from "node:crypto";
+import { Pool } from "pg";
+import { ingest } from "../src/ingestion/worker";
+import { PublicFacilityAdapter,type SourceAdapter } from "../src/ingestion/adapters";
+import { ExhibitionAdapter } from "../src/ingestion/exhibition-adapter";
+import { ingestEvents } from "../src/ingestion/event-worker";
+test("isolated PostGIS: idempotence, raw retention, partial/zero failure, meter distance, separate events",{skip:!process.env.DATABASE_URL},async()=>{
+  const schema=`test_${randomUUID().replaceAll("-","")}`,admin=new Pool({connectionString:process.env.DATABASE_URL});
+  await admin.query(`CREATE SCHEMA ${schema}`);const real=new Pool({connectionString:process.env.DATABASE_URL,max:3});
+  const tables=["regions","facility_sources","facilities","duplicate_candidates","geocoding_jobs","ingestion_runs","source_records","events","event_facility_links","administrative_boundaries","data_quality_runs"];
+  const qualify=(sql:string)=>sql.replace(new RegExp(`\\b(${tables.join("|")})\\b`,"g"),name=>`${schema}.${name}`);
+  const pool={query:(sql:string,values?:unknown[])=>real.query(qualify(sql),values),connect:async()=>{const client=await real.connect();return {query:(sql:string,values?:unknown[])=>client.query(qualify(sql),values),release:()=>client.release()};},end:()=>real.end()} as unknown as Pool;
+  try{
+    for(const file of ["db/001_initial.sql","db/002_culture_events.sql","db/003_event_links.sql","db/007_data_quality.sql","db/008_source_quality_policy.sql"])await pool.query(await readFile(file,"utf8"));
+    const base=new PublicFacilityAdapter(),raw={개방시설명:"테스트 전용 공간",주소:"서울특별시 종로구 테스트로 1",유료사용여부:"N",위도:"37.5",경도:"127",데이터기준일자:"2026-10-05"};
+    const adapter:SourceAdapter={source:base.source,fetch:async function*(){yield [raw];},normalize:(r,o)=>base.normalize(r,o)};
+    assert.equal((await ingest(pool,adapter)).inserted,1);assert.equal((await ingest(pool,adapter)).updated,1);assert.equal((await pool.query("SELECT count(*)::int AS n FROM facilities")).rows[0].n,1);assert.equal((await pool.query("SELECT count(*)::int AS n FROM source_records")).rows[0].n,1);
+    const partial={...adapter,fetch:async function*(){yield [raw,{개방시설명:""}];}};assert.equal((await ingest(pool,partial)).status,"partial");assert.equal((await pool.query("SELECT count(*)::int AS n FROM source_records")).rows[0].n,2);
+    const incomplete={...adapter,fetch:async function*(){yield [{...raw,개방시설명:"Must not apply before fetch completes"}];throw new Error("Provider interrupted");}};
+    assert.equal((await ingest(pool,incomplete)).status,"failed");
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM facilities")).rows[0].n,1);
+    await pool.query("UPDATE facilities SET coordinate_quality='SUSPECT' WHERE source_id=$1",[base.source.id]);
+    await ingest(pool,adapter);
+    assert.equal((await pool.query("SELECT coordinate_quality FROM facilities")).rows[0].coordinate_quality,"SUSPECT");
+    await pool.query("UPDATE facilities SET coordinate_quality='NORMAL' WHERE source_id=$1",[base.source.id]);
+    const broken={...adapter,fetch:async function*(){yield [{...raw,개방시설명:"Rollback first"},{...raw,개방시설명:"Rollback second"}];},normalize:(r:Record<string,unknown>)=>({...base.normalize(r,{}),id:r.개방시설명==="Rollback second"?null:base.normalize(r,{}).id})} as unknown as SourceAdapter;
+    assert.equal((await ingest(pool,broken)).status,"failed");
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM facilities")).rows[0].n,1);
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM source_records")).rows[0].n,2);
+    const empty={...adapter,fetch:async function*(){yield [];}};assert.equal((await ingest(pool,empty)).status,"failed");assert.equal((await pool.query("SELECT count(*)::int AS n FROM facilities")).rows[0].n,1);
+    const spatial=await pool.query("SELECT ST_Distance(location,ST_SetSRID(ST_MakePoint(127,37.5009),4326)::geography) AS meters,ST_DWithin(location,ST_SetSRID(ST_MakePoint(127,37.5009),4326)::geography,500) AS nearby FROM facilities");assert.ok(spatial.rows[0].meters>90&&spatial.rows[0].meters<110);assert.equal(spatial.rows[0].nearby,true);
+    const converted=await pool.query("SELECT ST_X(p) AS lng,ST_Y(p) AS lat FROM (SELECT ST_Transform(ST_SetSRID(ST_MakePoint(200000,600000),5186),4326) AS p) t");
+    assert.ok(Math.abs(converted.rows[0].lat-38)<0.00001);assert.ok(Math.abs(converted.rows[0].lng-127)<0.00001);
+    const withoutPoint={...raw,개방시설명:"테스트 좌표 대기 공간",위도:"",경도:""};const waiting={...adapter,fetch:async function*(){yield [withoutPoint];}};
+    await ingest(pool,waiting);await pool.query("UPDATE facilities SET latitude=37.5,longitude=127,coordinate_status='geocoded' WHERE name=$1",[withoutPoint.개방시설명]);await ingest(pool,waiting);
+    assert.equal((await pool.query("SELECT coordinate_status FROM facilities WHERE name=$1",[withoutPoint.개방시설명])).rows[0].coordinate_status,"geocoded");
+    const exhibition=new ExhibitionAdapter();exhibition.fetch=async function*(){yield [{TITLE:"테스트 전용 전시",LOCAL_ID:"001",PERIOD:"2026-10-01~2026-10-31",CHARGE:"무료"}];};assert.equal((await ingestEvents(pool,exhibition)).inserted,1);assert.equal((await ingestEvents(pool,exhibition)).updated,1);assert.equal((await pool.query("SELECT count(*)::int AS n FROM facilities")).rows[0].n,2);assert.equal((await pool.query("SELECT count(*)::int AS n FROM events WHERE facility_id IS NULL AND fee_status='FREE'")).rows[0].n,1);
+    exhibition.fetch=async function*(){yield [{TITLE:"Interrupted event",LOCAL_ID:"002",PERIOD:"2026-10-01~2026-10-31",CHARGE:"무료"}];throw new Error("Interrupted");};
+    assert.equal((await ingestEvents(pool,exhibition)).status,"failed");
+    assert.equal((await pool.query("SELECT count(*)::int AS n FROM events")).rows[0].n,1);
+    const index=await pool.query("SELECT indexname FROM pg_indexes WHERE schemaname=$1 AND indexdef ILIKE '%gist%'",[schema]);assert.ok(index.rows.length>=3);
+  }finally{await pool.end();await admin.query(`DROP SCHEMA ${schema} CASCADE`);await admin.end();}
+});

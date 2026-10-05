@@ -1,0 +1,13 @@
+import { PGlite } from "@electric-sql/pglite";
+import { postgis } from "@electric-sql/pglite-postgis";
+import { PGLiteSocketServer } from "@electric-sql/pglite-socket";
+import { protectProtocolBatches } from "./local-db-protocol";
+import { mkdir } from "node:fs/promises";
+await mkdir("work", { recursive: true });
+const db = await PGlite.create({ dataDir: "work/local-postgres", extensions: { postgis } });
+await db.exec("CREATE EXTENSION IF NOT EXISTS postgis;");
+const server = new PGLiteSocketServer({ db, host: "127.0.0.1", port: 54329, maxConnections: 12 });
+protectProtocolBatches(server);
+await server.start();
+console.log("Local development PostgreSQL/PostGIS ready on 127.0.0.1:54329. Production requires a regular PostgreSQL server.");
+for (const signal of ["SIGINT", "SIGTERM"]) process.on(signal, async () => { await server.stop(); await db.close(); process.exit(0); });

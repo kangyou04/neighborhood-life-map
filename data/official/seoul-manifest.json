@@ -1,0 +1,60 @@
+{
+  "retrieved_at": "2026-10-05",
+  "sources": [
+    {
+      "file": "seoul-childcare.json",
+      "count": 9495,
+      "dataset": "OA-20300",
+      "status": "integrated-internal-preview",
+      "license": "공공누리4유형",
+      "sha256": "bea838378450b92c738e5e2ed3970cf014f1605e3b859883ababd3858c50aacc"
+    },
+    {
+      "file": "seoul-culture-spaces.json",
+      "count": 1090,
+      "dataset": "OA-15487",
+      "status": "integrated",
+      "license": "공공누리1유형",
+      "sha256": "99ac307ea21b8472f6f58f76ec96c4f5c83e73d6976aac8c3388b1bacc7a8ba7"
+    },
+    {
+      "file": "seoul-culture-events.json",
+      "count": 19574,
+      "dataset": "OA-15486",
+      "status": "3298 exhibitions integrated; other categories archived",
+      "license": "공공누리1유형",
+      "sha256": "86227655ded798fa3f5420e7f6ca94ee9fcf4b7f9bcd6022a86e3eebd7ae0050"
+    },
+    {
+      "file": "seoul-reservations.json",
+      "count": 2671,
+      "dataset": "OA-20497",
+      "status": "archived;13 exact venue booking links",
+      "license": "공공누리1유형",
+      "sha256": "7faf5dfc85ccf3948d264fed2b2e995e7794cad219d36f0f099d4be3dcc1bc8c"
+    },
+    {
+      "file": "seoul-119.csv",
+      "count": 119,
+      "dataset": "OA-22887",
+      "status": "archived;2022 snapshot older than existing nationwide 2026 data",
+      "license": "공공누리2유형",
+      "sha256": "bb9391dc8eec81defb191ce6ffb4bcfe6a4e480a2a04cfab6d1b90997a15dd0e"
+    },
+    {
+      "file": "seoul-fire-locations.csv",
+      "count": 180,
+      "dataset": "OA-21072",
+      "status": "coordinates enriched:25 fire stations,118 centers; official ITRF2000_MTM transformed from EPSG:5186",
+      "license": "공공누리1유형",
+      "sha256": "5033bf1251524b03472d873d23d9f444f6f412baba4f2cdaf12d2c72d7772c4f"
+    },
+    {
+      "file": "snow.json",
+      "count": 10435,
+      "dataset": "OA-22648",
+      "status": "10385 distinct facilities enriched; /1000 EPSG:5186 inferred from address cross-checks,39/40 controls within500m",
+      "sha256": "b586c3a5faaec8630e443ff4bbeab7f1fce792afaf05cd42ade3d4a7df867e00"
+    }
+  ]
+}

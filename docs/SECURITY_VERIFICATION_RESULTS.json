@@ -1,0 +1,143 @@
+{
+  "date": "2026-10-05",
+  "final_command_order": [
+    {
+      "command": "npm.cmd ci",
+      "status": "PASS"
+    },
+    {
+      "command": "npm.cmd run test",
+      "status": "PASS"
+    },
+    {
+      "command": "npm.cmd run lint",
+      "status": "PASS"
+    },
+    {
+      "command": "npm.cmd run typecheck",
+      "status": "PASS"
+    },
+    {
+      "command": "npm.cmd run build",
+      "status": "PASS"
+    }
+  ],
+  "tests": {
+    "passed": 54,
+    "failed": 0,
+    "skipped": 0
+  },
+  "build_database_running": false,
+  "audit_production": {
+    "vulnerabilities": 0
+  },
+  "audit_all": {
+    "high": 5,
+    "critical": 0,
+    "primary_advisory": "GHSA-vfj7-8cjw-p6xm",
+    "scope": "development tool chain, no patched release"
+  },
+  "http_existing": {
+    "checks": 21,
+    "status": "PASS"
+  },
+  "http_production": {
+    "base": "http://127.0.0.1:3000",
+    "checks": [
+      {
+        "check": "Production CSP: unique nonce, no unsafe script execution, anti-framing",
+        "status": "PASS"
+      },
+      {
+        "check": "Missing facility / exhibition / station / region return 404",
+        "status": "PASS"
+      },
+      {
+        "check": "Invalid map and realtime input rejected",
+        "status": "PASS"
+      },
+      {
+        "check": "All 13 facility filter aliases return real data within the marker limit",
+        "status": "PASS"
+      },
+      {
+        "check": "Facility metadata and structured data nonce",
+        "status": "PASS"
+      },
+      {
+        "check": "Regional metadata",
+        "status": "PASS"
+      },
+      {
+        "check": "Subway metadata and English station name",
+        "status": "PASS"
+      },
+      {
+        "check": "English station search",
+        "status": "PASS"
+      },
+      {
+        "check": "Robots and bounded sitemap routes",
+        "status": "PASS"
+      },
+      {
+        "check": "Official exhibition detail metadata",
+        "status": "PASS"
+      },
+      {
+        "check": "Admin data unavailable without session",
+        "status": "PASS"
+      },
+      {
+        "check": "Signed admin session accepted; trailing-data forgery refused",
+        "status": "PASS"
+      },
+      {
+        "check": "Board CSRF and oversized bodies blocked over HTTP",
+        "status": "PASS"
+      },
+      {
+        "check": "Production board author password: create, edit, delete and denial",
+        "status": "PASS"
+      }
+    ]
+  },
+  "missing_subway_key": {
+    "scenario": "Missing subway credential, real uncached station",
+    "api": 503,
+    "stationPage": 200,
+    "status": "PASS"
+  },
+  "database_outage": [
+    {
+      "path": "/api/facilities?category=police&limit=1",
+      "status": 503
+    },
+    {
+      "path": "/api/facilities/61158199-4dd1-5bc8-ac81-e8533b0cf27e",
+      "status": 503
+    },
+    {
+      "path": "/api/subway/stations/0222",
+      "status": 503
+    },
+    {
+      "path": "/api/subway/realtime?kind=arrival&id=0222",
+      "status": 503
+    },
+    {
+      "path": "/api/board",
+      "status": 503
+    },
+    {
+      "path": "/board",
+      "status": 200
+    },
+    {
+      "path": "/map",
+      "status": 200
+    }
+  ],
+  "remote_deployment_verified": false,
+  "dependency_versions_changed": false
+}

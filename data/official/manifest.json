@@ -1,0 +1,100 @@
+{
+  "retrieved_at": "2026-10-05",
+  "sources": [
+    {
+      "source": "public",
+      "file": "public-snapshot.json",
+      "reference_date": null,
+      "records_received": 499,
+      "official_url": "https://www.data.go.kr/data/15013117/standard.do",
+      "coverage": "official portal visible rows; partial, not nationwide complete",
+      "sha256": "06e204a3a3db3b7b3a9a80b5d61a11ec54a25f1ebe5623dd96dabf831612a46f"
+    },
+    {
+      "source": "police-file",
+      "file": "police.csv",
+      "reference_date": "2025-12-31",
+      "records_received": 2047,
+      "official_url": "https://www.data.go.kr/data/15077036/fileData.do",
+      "coverage": "official nationwide precinct/box CSV; no phone or coordinates supplied",
+      "sha256": "474ee3947eb4fec24ae73f1daa0824a3f9d493b5b3c5a8208cde6ef948ba3519"
+    },
+    {
+      "source": "fire",
+      "file": "fire.csv",
+      "reference_date": "2026-07-01",
+      "records_received": 242,
+      "official_url": "https://www.data.go.kr/data/15048243/fileData.do",
+      "coverage": "official CSV",
+      "sha256": "8ecb426f965371214b6715dd3e63b5776603ba041c529a8711a6bfc68210a5ad"
+    },
+    {
+      "source": "119",
+      "file": "119.csv",
+      "reference_date": "2026-07-01",
+      "records_received": 1147,
+      "official_url": "https://www.data.go.kr/data/15065056/fileData.do",
+      "coverage": "official CSV extracted from official ZIP",
+      "sha256": "59b705d9e1338e0022dda9887d4db2a25bdb1f1b62b5b4575dd4ec41f48860b5"
+    },
+    {
+      "source": "shade",
+      "file": "shade.xlsx",
+      "reference_date": "2026-09-10",
+      "records_received": 5208,
+      "official_url": "https://data.seoul.go.kr/dataList/OA-22309/F/1/datasetView.do",
+      "coverage": "official XLSX; reused management numbers resolved with location identity",
+      "sha256": "076b289d1efeacee650a901dc48bfbd8b0dd94f0fc25ace9642b4aa3953b5dc3"
+    },
+    {
+      "source": "museum",
+      "file": "museum-snapshot.json",
+      "reference_date": null,
+      "records_received": 499,
+      "official_url": "https://www.data.go.kr/data/15017323/standard.do",
+      "coverage": "official portal visible rows; partial, not nationwide complete",
+      "sha256": "e19726135ed1dc8ced525b1f23f7da59149e5d41eb6b82c7bcecb0faa9ca90f6"
+    },
+    {
+      "source": "snow",
+      "file": "snow.csv",
+      "reference_date": "2026-10-04",
+      "records_received": 10435,
+      "official_url": "https://data.seoul.go.kr/dataList/OA-22648/S/1/datasetView.do",
+      "coverage": "Official full CSV export; projected coordinates preserved, WGS84 conversion unverified",
+      "sha256": "e1a7cde911815520bcc4be5dad131a4ce999205e218bcf1db8500d63fe619a10"
+    },
+    {
+      "source": "seoul-district-office",
+      "file": "seoul-district-offices.json",
+      "reference_date": null,
+      "records_received": 25,
+      "coverage": "Seoul 25 district offices; 2022 official coordinates, Dongjak/Gwangjin relocated addresses verified on official websites and exact street-number OSM geocoding 2026-10-05",
+      "sha256": "90fad803de59d3881c8d6a6b9ba9013be7061a38a2bb42ee6a8444bc31b1109d"
+    },
+    {
+      "source": "mapo-community-center",
+      "file": "mapo-community-centers.json",
+      "reference_date": null,
+      "records_received": 16,
+      "coverage": "All 16 Mapo community centers, 2026-07-01",
+      "sha256": "b5fbb5f1d30a08dc2a39830fd28db101744c88291e9e053fd6590d5ced86bddb"
+    },
+    {
+      "source": "geumcheon-community-center",
+      "file": "geumcheon-community-centers.json",
+      "reference_date": null,
+      "records_received": 10,
+      "coverage": "All 10 Geumcheon community centers, 2026-07-03",
+      "sha256": "9249f060f343c3c596703ac081dcbdfb0b503f5a60368f533f52a80ec55dac84"
+    },
+    {
+      "source": "songpa-community-center",
+      "file": "songpa-community-centers.json",
+      "reference_date": null,
+      "records_received": 27,
+      "coverage": "All 27 Songpa community centers, 2023-06-30; source reversed latitude/longitude columns explicitly corrected",
+      "sha256": "a011cb80df7f651a093e714cafe1994574b766dde936e3c84cbe75cf12aba03b"
+    }
+  ]
+}

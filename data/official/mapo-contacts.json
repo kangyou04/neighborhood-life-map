@@ -1,0 +1,114 @@
+{
+  "공덕동 주민센터": {
+    "phone": "02-3153-6500",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/gongdeok/home",
+    "verified_at": "2026-10-05"
+  },
+  "아현동 주민센터": {
+    "phone": "02-3153-6530",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/ahyeon/home",
+    "verified_at": "2026-10-05"
+  },
+  "도화동 주민센터": {
+    "phone": "02-3153-6560",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/dohwa/home",
+    "verified_at": "2026-10-05"
+  },
+  "용강동 주민센터": {
+    "phone": "02-3153-6590",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/yonggang/home",
+    "verified_at": "2026-10-05"
+  },
+  "대흥동 주민센터": {
+    "phone": "02-3153-6620",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/daeheung/home",
+    "verified_at": "2026-10-05"
+  },
+  "염리동 주민센터": {
+    "phone": "02-3153-6650",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/yeomni/home",
+    "verified_at": "2026-10-05"
+  },
+  "신수동 주민센터": {
+    "phone": "02-3153-6680",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/sinsu/home",
+    "verified_at": "2026-10-05"
+  },
+  "서강동 주민센터": {
+    "phone": "02-3153-6710",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/seogang/home",
+    "verified_at": "2026-10-05"
+  },
+  "서교동 주민센터": {
+    "phone": "02-3153-6740",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/seogyo/home",
+    "verified_at": "2026-10-05"
+  },
+  "합정동 주민센터": {
+    "phone": "02-3153-6770",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/hapjeong/home",
+    "verified_at": "2026-10-05"
+  },
+  "망원1동 주민센터": {
+    "phone": "02-3153-6800",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/mangwon1/home",
+    "verified_at": "2026-10-05"
+  },
+  "망원2동 주민센터": {
+    "phone": "02-3153-6830",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/mangwon2/home",
+    "verified_at": "2026-10-05"
+  },
+  "연남동 주민센터": {
+    "phone": "02-3153-6860",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/yeonnam/home",
+    "verified_at": "2026-10-05"
+  },
+  "성산1동 주민센터": {
+    "phone": "02-3153-6890",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/seongsan1/home",
+    "verified_at": "2026-10-05"
+  },
+  "성산2동 주민센터": {
+    "phone": "02-3153-6920",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/seongsan2/home",
+    "verified_at": "2026-10-05"
+  },
+  "상암동 주민센터": {
+    "phone": "02-3153-6950",
+    "weekday_hours": "09:00-18:00",
+    "closed_days": "토·일·공휴일",
+    "homepage": "https://www.mapo.go.kr/site/sangam/home",
+    "verified_at": "2026-10-05"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "name": "neighborhood-life-map",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": "24.x" },
+  "scripts": {
+    "dev": "next dev --hostname 127.0.0.1",
+    "build": "next build",
+    "start": "next start --hostname 127.0.0.1",
+    "test": "tsx --test tests/*.test.ts",
+    "lint": "eslint .",
+    "typecheck": "tsc --noEmit",
+    "db:local": "tsx scripts/local-db.ts",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "ingest": "tsx scripts/ingest.ts",
+    "ingest:events": "tsx scripts/ingest-events.ts",
+    "geocode": "tsx scripts/geocode.ts",
+    "events:link": "tsx scripts/link-events.ts",
+    "seed:official": "tsx scripts/seed-official.ts",
+    "verify:http": "tsx scripts/verify-http.ts",
+    "db:upgrade-shade": "tsx scripts/upgrade-shade-identities.ts",
+    "board:manage": "tsx scripts/board-manage.ts",
+    "data:refresh": "tsx scripts/refresh-data.ts"
+  },
+  "dependencies": {
+    "drizzle-orm": "0.45.3",
+    "exceljs": "4.4.0",
+    "fast-xml-parser": "5.11.2",
+    "leaflet": "1.9.4",
+    "next": "16.3.8",
+    "pg": "8.23.1",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "server-only": "0.0.1",
+    "zod": "4.6.5"
+  },
+  "devDependencies": {
+    "@electric-sql/pglite": "0.5.8",
+    "@electric-sql/pglite-postgis": "0.2.8",
+    "@electric-sql/pglite-socket": "0.2.11",
+    "@tailwindcss/postcss": "4.3.3",
+    "@types/leaflet": "1.9.22",
+    "@types/node": "26.6.4",
+    "@types/pg": "8.23.1",
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "eslint": "9.39.5",
+    "eslint-config-next": "16.3.8",
+    "tailwindcss": "4.3.3",
+    "tsx": "4.23.15",
+    "typescript": "6.0.3"
+  },
+  "overrides": {
+    "exceljs": {
+      "uuid": "11.1.1"
+    }
+  }
+}

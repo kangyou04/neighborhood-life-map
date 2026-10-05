@@ -1,0 +1,7 @@
+"use client";
+import {useEffect,useState} from "react";
+import {sources} from "@/ingestion/sources";
+import {categoryByValue} from "@/lib/categories";
+import {Text} from "./language";
+interface Status{coverage:{category:string;total:number;unlocated:number;reference_date:string|null}[];refresh:{source_id:string;status:string;message:string;checked_at:string}[]}
+export function DataCoverage(){const [data,setData]=useState<Status|null>(null),[failed,setFailed]=useState(false);useEffect(()=>{const controller=new AbortController();fetch("/api/data-status",{signal:controller.signal}).then(async response=>{if(!response.ok)throw new Error();setData(await response.json());}).catch(()=>{if(!controller.signal.aborted)setFailed(true);});return()=>controller.abort();},[]);return <details className="map-help"><summary><Text>데이터 확보·갱신 현황</Text></summary><p><Text>원본 건수 기준입니다. 폐지 어린이집은 지도·검색에서 제외합니다. 좌표 미확인 시설은 지도에 표시되지 않습니다. 자료 미확보 지역은 시설 유무를 판단할 수 없습니다.</Text></p>{failed&&<p><Text>현황을 불러오지 못했습니다.</Text></p>}{data?.coverage.map(row=><p key={row.category}><Text>{row.category==="PUBLIC_FACILITY"?"공공시설 원본":categoryByValue(row.category)?.label||row.category}</Text>: <Text>{`${row.total.toLocaleString()}곳 · 좌표 미확인 ${row.unlocated.toLocaleString()}곳`}</Text></p>)}{data?.refresh.map(row=><p key={row.source_id}>{sources[row.source_id as keyof typeof sources]?.name||row.source_id}: <Text>{row.message}</Text> ({row.checked_at.slice(0,10)})</p>)}</details>;}

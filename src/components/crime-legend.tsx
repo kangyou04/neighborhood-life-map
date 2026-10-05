@@ -1,0 +1,3 @@
+import { Text } from "@/components/language";
+import { crimeGradeText } from "@/lib/crime";
+export function CrimeLegend(){return <section className="crime-legend" aria-label="공식 범죄 등급 범례"><strong><Text>{"행정안전부 지역안전지수 · 범죄"}</Text></strong><div>{[1,2,3,4,5].map(grade=><span key={grade} className={`crime-grade-${grade}`}><i className="crime-grade-dot" aria-hidden="true"/><Text>{crimeGradeText(grade)}</Text></span>)}</div><p><Text>{"1등급에 가까울수록 상대적 안전 수준이 높습니다."}</Text></p><small><Text>{"2025년 공표 · 2024년 통계 기준 · 지도 건수와 기준연도 다름"}</Text></small><p><Text>{"공식 공표 등급 그대로 표시 · 범죄 건수의 많고 적음 등급이 아닙니다."}</Text></p><a href="https://www.ndmi.go.kr/home/sub.do?menukey=6011&mode=view&no=2239255" target="_blank" rel="noopener noreferrer"><Text>{"공식 등급표·산출 기준 →"}</Text></a></section>;}

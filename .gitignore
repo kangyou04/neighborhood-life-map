@@ -1,0 +1,11 @@
+node_modules/
+.next/
+.env*
+!.env.example
+work/
+*.tsbuildinfo
+*.log
+coverage/
+# Authentication application screenshots can contain private account information.
+docs/screenshots/seoul-api-application.png
+docs/screenshots/subway-key-application.png

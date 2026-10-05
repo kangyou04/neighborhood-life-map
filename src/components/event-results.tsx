@@ -1,0 +1,11 @@
+import { Text } from "@/components/language";
+import Link from "next/link";
+import { searchEvents } from "@/services/events";
+import type { SearchInput } from "@/lib/validation";
+import { EventCard } from "./event-card";
+export async function EventResults({input,regionId,regionSlug}:{input:SearchInput;regionId?:string;regionSlug?:string}){
+  const result=await searchEvents(input,regionId);const qs=new URLSearchParams(Object.entries(input).filter(([,v])=>v!==undefined).map(([k,v])=>[k,String(v)]));
+  if(regionId)qs.set("region",regionId);
+  const link=(key:string,value:string)=>{const next=new URLSearchParams(qs);next.set(key,value);if(key==="category"&&value==="exhibition"){next.delete("free");next.set("q",input.q.replace(/(?:^|\s)무료(?=\s|$)/g," ").trim());}if(key!=="page")next.delete("page");return regionSlug?`/region/${regionSlug}/${key==="category"?value:input.category}?${next}`:`/search?${next}`;};
+  return <><nav className="chips" aria-label="전시 기간 필터">{([['current','현재'],['week','이번 주'],['weekend','이번 주말'],['month','이번 달']] as const).map(([key,label])=><Link key={key} className={`chip ${(input.period||"current")===key?"active":""}`} href={link("period",key)}><Text>{label}</Text></Link>)}<Link className={`chip ${input.free||input.category==="free-exhibition"?"active":""}`} href={link("category",input.category==="free-exhibition"?"exhibition":"free-exhibition")}><Text>{"무료 전시"}</Text></Link><Link className="chip" href={`/map?${qs}`}><Text>{"지도 보기"}</Text></Link></nav><h2><Text>{`전시 ${result.total.toLocaleString()}건`}</Text></h2>{!result.available&&<p className="notice"><Text>{"전시 데이터를 불러오지 못했습니다."}</Text></p>}{result.events.length?<div className="facility-list">{result.events.map(e=><EventCard key={e.id} event={e}/>)}</div>:<div className="empty-state"><h2><Text>{"조건에 맞는 전시가 없습니다"}</Text></h2><p><Text>{"종료된 전시는 기본 목록에서 제외합니다. 아직 수집되지 않은 전시는 표시하지 않습니다."}</Text></p><Link href="/board"><Text>{"건의사항 · 오류 신고"}</Text></Link></div>}<nav className="pagination" aria-label="전시 결과 페이지">{input.page>1&&<Link href={link("page",String(input.page-1))}><Text>{"이전"}</Text></Link>}<span><Text>{`${input.page}페이지`}</Text></span>{result.total>input.page*24&&<Link href={link("page",String(input.page+1))}><Text>{"다음"}</Text></Link>}</nav></>;
+}

@@ -1,0 +1,11 @@
+ALTER TABLE facility_sources ADD COLUMN IF NOT EXISTS expected_coverage text NOT NULL DEFAULT 'NATIONAL' CHECK(expected_coverage IN ('NATIONAL','SEOUL_ALL','SEOUL_PARTIAL','DISTRICT_ONLY'));
+ALTER TABLE facility_sources ADD COLUMN IF NOT EXISTS sync_frequency text NOT NULL DEFAULT 'MANUAL' CHECK(sync_frequency IN ('DAILY','WEEKLY','MONTHLY','QUARTERLY','MANUAL'));
+ALTER TABLE facility_sources ADD COLUMN IF NOT EXISTS last_success_at timestamptz;
+ALTER TABLE facility_sources ADD COLUMN IF NOT EXISTS last_attempt_at timestamptz;
+ALTER TABLE facility_sources ADD COLUMN IF NOT EXISTS drop_threshold double precision NOT NULL DEFAULT 0.5 CHECK(drop_threshold>0 AND drop_threshold<=1);
+UPDATE facility_sources SET expected_coverage=CASE WHEN id IN ('snow','shade','seoul-district-office','seoul-childcare','seoul-culture','seoul-exhibition') THEN 'SEOUL_ALL' WHEN id LIKE '%community-center' THEN 'DISTRICT_ONLY' ELSE 'NATIONAL' END;
+UPDATE facility_sources SET last_success_at=last_synced_at WHERE last_success_at IS NULL;
+CREATE INDEX IF NOT EXISTS facilities_source_idx ON facilities(source_id);
+CREATE INDEX IF NOT EXISTS facilities_district_category_idx ON facilities(sigungu,category);
+CREATE INDEX IF NOT EXISTS facilities_dong_category_idx ON facilities(eup_myeon_dong,category);
+CREATE INDEX IF NOT EXISTS facilities_subcategory_idx ON facilities(subcategory);

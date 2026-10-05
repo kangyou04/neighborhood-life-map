@@ -1,0 +1,6 @@
+* text=auto eol=lf
+# Preserve official exports byte-for-byte; seed checksums include their original encoding.
+data/official/* -text -diff -whitespace
+data/official/manifest.json text eol=lf
+# Original third-party license text is intentionally not reformatted.
+docs/licenses/* -text -whitespace

@@ -1,0 +1,1 @@
+CREATE TABLE IF NOT EXISTS event_facility_links(event_id uuid PRIMARY KEY REFERENCES events(id),facility_id uuid NOT NULL REFERENCES facilities(id),evidence_url text NOT NULL,reviewed_at timestamptz NOT NULL DEFAULT now());
