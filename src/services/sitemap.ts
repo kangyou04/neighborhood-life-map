@@ -5,7 +5,7 @@ import { todayKorea } from "@/lib/event-dates";
 const urlQuery=`
 WITH active_facilities AS (SELECT * FROM facilities WHERE coordinate_quality NOT IN ('SUSPECT','INVALID') AND NOT(category='CHILDCARE' AND COALESCE(attributes->>'운영상태','')='폐지')),
 regional AS (SELECT r.id AS region_key,f.category,f.fee_status,f.updated_at FROM regions r JOIN active_facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR r.sigungu=f.sigungu) AND (r.eup_myeon_dong IS NULL OR r.eup_myeon_dong=f.eup_myeon_dong))
-SELECT '/board' AS path,NULL::timestamptz AS modified WHERE false
+SELECT '/map' AS path,NULL::timestamptz AS modified
 UNION ALL SELECT CASE WHEN source_id='seoul-subway' THEN '/subway/'||replace(slug,'subway-','') ELSE '/place/'||slug||'-'||id::text END,updated_at FROM active_facilities WHERE source_id='seoul-subway' OR COALESCE(road_address,jibun_address,address_detail) IS NOT NULL
 UNION ALL SELECT '/region/'||region_key,max(updated_at) FROM regional GROUP BY region_key
 UNION ALL SELECT '/region/'||region_key||'/'||CASE category WHEN 'PUBLIC_FACILITY' THEN 'free' WHEN 'POLICE' THEN 'police' WHEN 'FIRE_STATION' THEN 'fire' WHEN 'FIRE_119' THEN 'fire' WHEN 'SHADE' THEN 'shade' WHEN 'SNOW_BOX' THEN 'snow-box' WHEN 'CHILDCARE' THEN 'childcare' WHEN 'MUSEUM' THEN 'museum' WHEN 'ART_MUSEUM' THEN 'art-museum' WHEN 'COMMUNITY_CENTER' THEN 'community-center' WHEN 'DISTRICT_OFFICE' THEN 'district-office' WHEN 'SUBWAY_STATION' THEN 'subway' ELSE 'culture' END,max(updated_at)
