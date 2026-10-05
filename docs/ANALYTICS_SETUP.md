@@ -9,8 +9,8 @@
 5. Realtime에서 페이지 경로와 핵심 이벤트를 확인한다.
 6. localhost 검증에서는 debug_mode를 사용하며 DebugView의 해당 기기를 선택해 홈 → 지도 → 필터 변경 → 출처 순서를 확인한다. 필터/좌표 변경 때 page_view가 추가되지 않아야 한다.
 7. DebugView에서 민감한 query/주소/좌표가 page_location·referrer·parameter에 없는지 확인한다.
-8. Search Console 연결은 관리자 → 제품 연결 → Search Console에서 현재 인증한 속성을 선택하고 별도 연결 권한을 확인한다. 아직 연결 완료라고 간주하지 않는다.
-9. 보고서에 필요한 category, subcategory, region_code, language, page_type, source_component를 이벤트 범위 custom dimension으로 등록한다. result_count는 수치 custom metric을 검토한다. 실제 필요 없는 dimension을 대량 생성하지 않는다.
+8. Search Console 연결은 관리자 → 제품 연결 → Search Console에서 현재 인증한 속성을 선택하고 별도 연결 권한을 확인한다. 2026-10-05 사용자 승인 후 운영 Search Console URL-prefix 속성과 웹 스트림 연결 완료를 화면에서 확인했다.
+9. 보고서에 필요한 category, subcategory, region_code, language, page_type, source_component를 이벤트 범위 custom dimension으로 등록한다. result_count는 수치 custom metric을 검토한다. 2026-10-05 위 6개 이벤트 범위 측정기준을 실제 GA4에 등록했다. 수치 측정항목은 아직 등록하지 않았다.
 
 ## 이벤트
 search, zero_result_search, category_click, facility_view, map_marker_click, call_click, directions_click, website_click, reservation_click, exhibition_view, subway_station_view, subway_realtime_open, language_switch, share_click.
