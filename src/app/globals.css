@@ -101,3 +101,7 @@ body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:76
  .map-layout .leaflet-top{top:76px}.map-layout .leaflet-right{right:16px}
  .map-layout[data-panel-open="true"] .map-popup{left:356px;max-width:calc(100% - 380px)}
 }
+
+.region-facility-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.region-facility-grid .facility-card>div{min-width:0;overflow-wrap:anywhere}@media(max-width:1000px){.region-facility-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.region-facility-grid{grid-template-columns:minmax(0,1fr)}}
+
+.place-facts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;margin:20px 0}.place-facts-grid>p{margin:0;min-width:0;overflow-wrap:anywhere}.place-facts-grid>.notice{grid-column:1/-1}@media(max-width:600px){.place-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}}
