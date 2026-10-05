@@ -109,3 +109,5 @@ body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:76
 .region-toolbar{display:flex;align-items:center;gap:16px;margin:24px 0}.region-toolbar>.chips{flex:1;min-width:0;margin:0}.region-toolbar>.share-controls{flex-shrink:0}body:has(.region-toolbar) .site-footer .share-controls{display:none}@media(max-width:760px){.region-toolbar{gap:8px;align-items:flex-start}.region-toolbar>.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.region-toolbar .chip{flex-shrink:0}}
 
 @media(min-width:761px){.place-detail-grid>.map-area{order:-1}}
+
+.brand-mascot{object-fit:contain;flex-shrink:0}.footer-brand{display:inline-flex;align-items:center;gap:8px}
