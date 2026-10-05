@@ -1,4 +1,5 @@
 "use client";
+import {trackAnalytics} from "@/lib/analytics";
 import { Text,useLanguage } from "@/components/language";
 import { CrimeLegend } from "./crime-legend";
 import {SubwayPreview} from "./subway-realtime";
@@ -17,9 +18,9 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
   const container=useRef<HTMLDivElement>(null);const handle=useRef<MapHandle|null>(null);
   const [selected,setSelected]=useState<Facility|null>(null);const [fallback,setFallback]=useState(false);const [status,setStatus]=useState("");
   const [selectedCrime,setSelectedCrime]=useState<CrimeStatistic|null>(null),[crimeMessage,setCrimeMessage]=useState("");const crimeRows=useRef<CrimeStatistic[]>([]);
-  const selectAggregate=useCallback(async(id:string)=>{const r=await fetch(`/api/facilities/${id}`);if(r.ok){const f=await r.json();setSelectedCrime(null);setSelected(f);}},[]);
+  const selectAggregate=useCallback(async(id:string)=>{const r=await fetch(`/api/facilities/${id}`);if(r.ok){const f=await r.json();setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);}},[]);
   useEffect(()=>{if(!crime){crimeRows.current=[];handle.current?.setCrimeStatistics([],setSelectedCrime);return;}const abort=new AbortController();fetch("/api/crime",{signal:abort.signal,cache:"no-cache"}).then(async r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{if(abort.signal.aborted)return;crimeRows.current=data.statistics;handle.current?.setCrimeStatistics(data.statistics,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);setCrimeMessage(data.statistics.length?"":"범죄 통계가 없습니다.");}).catch(()=>{if(!abort.signal.aborted)setCrimeMessage("범죄 통계를 불러오지 못했습니다.");});return()=>abort.abort();},[crime]);
-  useEffect(()=>{languageRef.current=language;if(displayedAggregates.current)handle.current?.setAggregates(displayedAggregates.current,id=>void selectAggregate(id),language);else handle.current?.setFacilities(displayedRows.current,f=>{setSelectedCrime(null);setSelected(f);},language);handle.current?.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},language);},[language,selectAggregate]);
+  useEffect(()=>{languageRef.current=language;if(displayedAggregates.current)handle.current?.setAggregates(displayedAggregates.current,id=>void selectAggregate(id),language);else handle.current?.setFacilities(displayedRows.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},language);handle.current?.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},language);},[language,selectAggregate]);
   const [locationMessage,setLocationMessage]=useState("");
   const callbacks=useRef({onBounds,onResults});const options=useRef({query,category,categories,lat,lng,radius,free,subtype,period,region});const initial=useRef(facilities);
   useEffect(()=>{callbacks.current={onBounds,onResults}; options.current={query,category,categories,lat,lng,radius,free,subtype,period,region};},[onBounds,onResults,query,category,categories,lat,lng,radius,free,subtype,period,region]);
@@ -39,14 +40,14 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
         displayedRows.current=result.facilities;
         displayedAggregates.current=result.aggregates||null;
         if(result.aggregates)handle.current?.setAggregates(result.aggregates,id=>void selectAggregate(id),languageRef.current);
-        else handle.current?.setFacilities(result.facilities,f=>{setSelectedCrime(null);setSelected(f);},languageRef.current);
+        else handle.current?.setFacilities(result.facilities,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);
         const unlocated=result.total===0&&initial.current.some(f=>f.latitude===null||f.longitude===null);
         callbacks.current.onResults?.(unlocated?initial.current:result.facilities,unlocated?initialTotal:result.total,unlocated);
         setStatus(result.total>100?`이 지도 영역에 ${result.total.toLocaleString()}곳 · 전체 시설을 묶어 표시합니다. 확대하면 자세히 볼 수 있어요`:result.total?`이 지도 영역에 ${result.total.toLocaleString()}곳` : "이 지도 영역에는 좌표가 확인된 시설이 없습니다.");
       }catch(e){if((e as Error).name!=="AbortError"&&!disposed)setStatus("시설 정보를 불러오지 못했습니다. 기존 표시를 유지합니다.");}
     }
     leafletProvider.create(container.current,(bounds,zoom)=>{callbacks.current.onBounds?.(bounds);clearTimeout(timer);timer=setTimeout(()=>request(bounds,zoom),400);},initAbort.signal).then(h=>{
-      if(disposed){h.destroy();return;}localHandle=h;handle.current=h;h.setFacilities(initial.current,f=>{setSelectedCrime(null);setSelected(f);},languageRef.current);h.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);if(viewport)h.fitBounds(viewport.split(",").map(Number) as Bounds);else if(options.current.query||options.current.region)h.fitFacilities(initial.current);
+      if(disposed){h.destroy();return;}localHandle=h;handle.current=h;h.setFacilities(initial.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);h.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);if(viewport)h.fitBounds(viewport.split(",").map(Number) as Bounds);else if(options.current.query||options.current.region)h.fitFacilities(initial.current);
       if(lat!==undefined&&lng!==undefined)h.moveTo(lat,lng);
       else if(!viewport&&interactive&&!options.current.query&&!options.current.region){
         locateMap(h,navigator.geolocation,setLocationMessage,()=>!disposed);

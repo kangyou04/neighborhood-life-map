@@ -21,7 +21,8 @@
     "verify:http": "tsx scripts/verify-http.ts",
     "db:upgrade-shade": "tsx scripts/upgrade-shade-identities.ts",
     "board:manage": "tsx scripts/board-manage.ts",
-    "data:refresh": "tsx scripts/refresh-data.ts"
+    "data:refresh": "tsx scripts/refresh-data.ts",
+    "verify:seo": "tsx scripts/verify-seo.ts"
   },
   "dependencies": {
     "drizzle-orm": "0.45.3",

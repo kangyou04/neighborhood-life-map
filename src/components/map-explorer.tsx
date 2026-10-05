@@ -3,7 +3,8 @@ import { DataCoverage } from "./data-coverage";
 import { Text } from "@/components/language";
 import { ExtraFilters } from "./extra-filters";
 import Link from "next/link";
-import { useState } from "react";
+import {trackAnalytics} from "@/lib/analytics";
+import { useEffect,useState,useRef } from "react";
 import type { SearchInput } from "@/lib/validation";
 import type { SearchResult } from "@/lib/types";
 import { MapWeather } from "./map-weather";
@@ -14,6 +15,8 @@ import { NearbyButton } from "./nearby-button";
 import { selectedCategories } from "@/lib/categories";
 import { FacilityCard } from "./facility-card";
 export function MapExplorer({initial,input:originalInput,subtypes=[]}:{initial:SearchResult;input:SearchInput;subtypes?:{subcategory:string;label:string}[]}) {
+  const zeroSent=useRef(false);
+  useEffect(()=>{const send=()=>{if(!zeroSent.current&&originalInput.q&&initial.available&&initial.total===0&&typeof (window as Window&{gtag?:unknown}).gtag==="function"){zeroSent.current=trackAnalytics("zero_result_search",{result_count:0,page_type:"map",source_component:"search_form"});}};send();window.addEventListener("map-analytics-ready",send);return()=>window.removeEventListener("map-analytics-ready",send);},[originalInput.q,initial.available,initial.total]);
   const [nearby,setNearby]=useState<{latitude:number;longitude:number;name:string}|null>(null);
   const input:SearchInput=nearby?{q:"",page:1,lat:nearby.latitude,lng:nearby.longitude,radius:500,crime:originalInput.crime}:originalInput;
   function showNearby(latitude:number,longitude:number,name:string){setNearby({latitude,longitude,name});const params=new URLSearchParams({lat:String(latitude),lng:String(longitude),radius:'500'});if(originalInput.crime)params.set('crime','1');window.history.replaceState(null,'',`/map?${params}`);}

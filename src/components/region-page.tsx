@@ -1,3 +1,4 @@
+import {addressOf} from "@/lib/types";
 import {siteUrl} from "@/lib/site-url";
 import {headers} from "next/headers";
 import { Text } from "@/components/language";
@@ -11,17 +12,17 @@ import { getRegion, searchFacilities } from "@/services/facilities";
 import { categoryByKey,visibleCategories } from "@/lib/categories";
 import { FacilityCard } from "./facility-card";
 import { MapView } from "./map-view";
-export async function regionMetadata(slug:string,key?:string,period?:"current"|"week"|"weekend"|"month"):Promise<Metadata>{
-  const region=await getRegion(slug),c=categoryByKey(key==="free-museum"?"museum":key);const eventMode=["exhibition","free-exhibition"].includes(key||"");if(!region||(key&&!c&&!eventMode))return {title:"지역을 찾을 수 없습니다",robots:{index:false}};
-  const input=searchSchema.parse({category:key,period});const result=eventMode?await searchEvents(input,region.id):await searchFacilities(input,region.id);if(!result.total)return {title:"시설 정보가 없습니다",robots:{index:false}};
+export async function regionMetadata(slug:string,key?:string,period?:"current"|"week"|"weekend"|"month",page=1):Promise<Metadata>{
+  const region=await getRegion(slug),c=categoryByKey(key==="free-museum"?"museum":key);const eventMode=["exhibition","free-exhibition"].includes(key||"");if(!region||(key&&!c&&!eventMode))notFound();
+  const input=searchSchema.parse({category:key,period,page});const result=eventMode?await searchEvents(input,region.id):await searchFacilities(input,region.id);if(!result.available)throw new Error("Region data unavailable");if(!result.total||page>Math.ceil(result.total/24))notFound();
   const eventLabel=`${({current:"현재",week:"이번 주",weekend:"이번 주말",month:"이번 달"})[period||"current"]} ${key==="free-exhibition"?"무료 ":""}전시`;
   const title=`${region.name} ${eventMode?eventLabel:key==="free-museum"?"무료 박물관":c?.label||"공공시설"} 위치 지도`,description=`${[region.sido,region.sigungu,region.name].filter(Boolean).join(" ")}에 등록된 ${eventMode?eventLabel:key==="free-museum"?"무료 박물관":c?.label||"공공시설"} ${result.total}${eventMode?"건":"곳"}의 주소와 위치를 확인하세요. 데이터 출처와 기준일을 함께 제공합니다.`;
-  const path=`/region/${slug}${key?`/${key}`:""}${eventMode&&period&&period!=="current"?`?period=${period}`:""}`;return {title,description,alternates:{canonical:path},openGraph:{title,description,url:path}};
+  const query=new URLSearchParams();if(eventMode&&period&&period!=="current")query.set("period",period);if(page>1)query.set("page",String(page));const path=new URL(`/region/${slug}${key?`/${key}`:""}${query.size?`?${query}`:""}`,siteUrl()).href;return {title:page>1?`${title} · ${page}페이지`:title,description,robots:{index:eventMode||("facilities" in result&&result.facilities.some(f=>!!addressOf(f)||f.source_id==="seoul-subway")),follow:true},alternates:{canonical:path},openGraph:{title,description,url:path}};
 }
 export async function RegionContent({slug,categoryKey,page=1,period}:{slug:string;categoryKey?:string;page?:number;period?:"current"|"week"|"weekend"|"month"}) {
   const region=await getRegion(slug);const c=categoryByKey(categoryKey==="free-museum"?"museum":categoryKey);const eventMode=["exhibition","free-exhibition"].includes(categoryKey||"");if(!region||(categoryKey&&!c&&!eventMode))notFound();
-  if(eventMode){const input=searchSchema.parse({category:categoryKey,page,period});const events=await searchEvents(input,region.id);if(!events.available||!events.total)notFound();return <div className="page-shell"><nav className="breadcrumb"><Link href="/"><Text>{"홈"}</Text></Link> / <Link href={`/region/${slug}`}>{region.name}</Link></nav><h1>{region.name} {({current:"현재",week:"이번 주",weekend:"이번 주말",month:"이번 달"})[period||"current"]} {categoryKey==="free-exhibition"?"무료 전시":"전시"}</h1><EventResults input={input} regionId={region.id} regionSlug={slug}/></div>;}
-  const result=await searchFacilities({category:categoryKey,page},region.id);if(!result.available||!result.total)notFound();
+  if(eventMode){const input=searchSchema.parse({category:categoryKey,page,period});const events=await searchEvents(input,region.id);if(!events.available)throw new Error("Region data unavailable");if(!events.total||page>Math.ceil(events.total/24))notFound();return <div className="page-shell"><nav className="breadcrumb"><Link href="/"><Text>{"홈"}</Text></Link> / <Link href={`/region/${slug}`}>{region.name}</Link></nav><h1>{region.name} {({current:"현재",week:"이번 주",weekend:"이번 주말",month:"이번 달"})[period||"current"]} {categoryKey==="free-exhibition"?"무료 전시":"전시"}</h1><EventResults input={input} regionId={region.id} regionSlug={slug}/></div>;}
+  const result=await searchFacilities({category:categoryKey,page},region.id);if(!result.available)throw new Error("Region data unavailable");if(!result.total||page>Math.ceil(result.total/24))notFound();
   const categoriesWithData=[];
   for(const category of visibleCategories){const count=await searchFacilities({category:category.key},region.id,1);if(count.total)categoriesWithData.push(category);}
   const path=`/region/${slug}${categoryKey?`/${categoryKey}`:""}`;

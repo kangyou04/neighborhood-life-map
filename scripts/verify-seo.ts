@@ -1,0 +1,23 @@
+import "./env";
+import {XMLParser,XMLValidator} from "fast-xml-parser";
+import {writeFile} from "node:fs/promises";
+const base=new URL(process.argv.find(a=>a.startsWith("--base="))?.slice(7)||process.env.VERIFY_BASE_URL||process.env.SITE_URL||"http://127.0.0.1:3000").origin;
+const results:{check:string;status:"PASS"|"FAIL"|"MISSING INPUT";detail?:string}[]=[];const parser=new XMLParser();
+function check(check:string,ok:boolean,detail?:string){results.push({check,status:ok?"PASS":"FAIL",detail});}
+async function html(path:string){const r=await fetch(new URL(path,base),{redirect:"manual",headers:{"User-Agent":"Googlebot"}});return {r,text:await r.text()};}
+const home=await html("/");check("home HTTP 200",home.r.status===200);check("home H1",/<h1[^>]*>우리동네 생활지도<\/h1>/.test(home.text));check("home SSR category and region links",(home.text.match(/href="\/region\/[^"/]+\/[^"?]+"/g)||[]).length>=5&&home.text.includes("어린이집"));
+for(const path of [...new Set(Array.from(home.text.matchAll(/href="(\/region\/[^"/]+\/[^"?]+)"/g),m=>m[1]))]){const page=await html(path);check(`home category ${path}`,page.r.status===200&&/<h1[ >]/.test(page.text));}
+for(const [name,meta] of [["Google","google-site-verification"],["Naver","naver-site-verification"]])results.push({check:`${name} verification`,status:new RegExp(`<meta name="${meta}" content="[^\"]+"`).test(home.text)?"PASS":"MISSING INPUT"});
+const robots=await html("/robots.txt");check("robots",robots.r.status===200&&robots.text.includes(`Sitemap: ${base}/sitemap.xml`)&&!robots.text.includes("Disallow: /map?")&&!robots.text.includes("Disallow: /search"));
+const index=await html("/sitemap.xml");check("sitemap index XML",index.r.status===200&&XMLValidator.validate(index.text)===true&&index.text.includes("<sitemapindex"));
+const parsed=parser.parse(index.text),children=[parsed.sitemapindex?.sitemap].flat().filter(Boolean);const urls:string[]=[];
+for(const child of children){const file=await html(child.loc);const doc=parser.parse(file.text),entries=[doc.urlset?.url].flat().filter(Boolean);check(`sitemap ${new URL(child.loc).pathname}`,file.r.status===200&&XMLValidator.validate(file.text)===true&&Buffer.byteLength(file.text,"utf8")<=8*1024*1024&&entries.length<=10000,`${entries.length} URLs, ${Buffer.byteLength(file.text,"utf8")} bytes`);urls.push(...entries.map((e:{loc:string})=>e.loc));}
+check("all sitemap hosts and excluded paths",urls.length>0&&urls.every(value=>{const u=new URL(value);return u.origin===base&&!u.search&&!/^\/(map|api|admin|internal|search|board|privacy)(\/|$)/.test(u.pathname);}),`${urls.length} URLs`);
+check("home in sitemap",urls.includes(base+"/"));
+for(const prefix of ["/region/","/place/","/subway/","/en/subway/","/exhibition/"]){const url=urls.find(u=>new URL(u).pathname.startsWith(prefix));if(!url){results.push({check:prefix,status:"MISSING INPUT"});continue;}const page=await html(url);check(`${prefix} HTTP/SSR`,page.r.status===200&&/<h1[ >]/.test(page.text)&&page.text.includes("BreadcrumbList"));check(`${prefix} canonical/title/description`,page.text.includes(`rel="canonical" href="${url}"`)&&/<title>[^<]+<\/title>/.test(page.text)&&/<meta name="description" content="[^\"]+"/.test(page.text));check(`${prefix} no localhost canonical`,!/<link rel="canonical" href="https?:\/\/(localhost|127\.0\.0\.1)/.test(page.text)||base.includes("127.0.0.1"));if(prefix==="/en/subway/")check("English SSR and hreflang",page.text.includes('<html lang="en"')&&page.text.includes('hrefLang="ko"')&&page.text.includes("subway station"));}
+const region=home.text.match(/href="(\/region\/[^"/?]+)"/)?.[1];if(region){const p=await html(region+"?page=2");check("pagination self canonical",p.r.status===404||(p.r.status===200&&p.text.includes(`rel="canonical" href="${base}${region}?page=2"`)));}
+for(const path of ["/map","/map?q=private&lat=37.5&lng=127"]){const p=await html(path);check(`${path.split("?")[0]} noindex`,p.text.includes('name="robots" content="noindex, follow"'));}
+const missing=await html("/place/00000000-0000-0000-0000-000000000000");check("missing facility HTTP 404",missing.r.status===404);
+const sources=await html("/sources");check("sources SSR HTTP 200",sources.r.status===200&&sources.text.includes("민간 서비스")&&sources.text.includes("좌표"));
+check("public contact and share controls",home.text.includes("mailto:kangyou04@naver.com")&&home.text.includes("facebook.com/sharer")&&home.text.includes("twitter.com/intent")&&home.text.includes("링크 복사"));
+console.log(JSON.stringify({base,results},null,2));await writeFile("work/seo-verification.json",JSON.stringify({base,results},null,2));if(results.some(r=>r.status==="FAIL"))process.exitCode=1;

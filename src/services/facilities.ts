@@ -67,13 +67,13 @@ export async function searchFacilities(raw:unknown,regionId?:string,limit=PAGE_S
     return serialize({facilities:rows.rows as unknown as Facility[],regions,total:Number(counts.rows[0]?.total||0),page:input.page,available:true});
   } catch { return {facilities:[],regions:[],total:0,page:input.page,available:false}; }
 }
-export async function getFacility(slugId:string,strict=false):Promise<Facility|null> {
+export async function getFacility(slugId:string,strict=true):Promise<Facility|null> {
   const id=slugId.match(/([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/)?.[1];
   if(!id) return null;
   try { const result=await getDb().execute(sql`SELECT ${publicFields} FROM facilities f WHERE id=${id}::uuid LIMIT 1`); return serialize((result.rows[0] as unknown as Facility)||null); } catch(error) { if(strict)throw error;return null; }
 }
 export async function getRegion(slug:string):Promise<Region|null> {
-  try { const result=await getDb().execute(sql`SELECT r.*,count(f.id)::int AS count FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE f.coordinate_quality NOT IN ('INVALID','SUSPECT') AND NOT (f.category='CHILDCARE' AND COALESCE(f.attributes->>'운영상태','')='폐지') AND r.slug=${slug} GROUP BY r.id`); return serialize((result.rows[0] as unknown as Region)||null); } catch { return null; }
+  try { const result=await getDb().execute(sql`SELECT r.*,count(f.id)::int AS count FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE f.coordinate_quality NOT IN ('INVALID','SUSPECT') AND NOT (f.category='CHILDCARE' AND COALESCE(f.attributes->>'운영상태','')='폐지') AND r.slug=${slug} GROUP BY r.id`); return serialize((result.rows[0] as unknown as Region)||null); } catch(error) { throw error; }
 }
 export async function dataStatus() {
   try {

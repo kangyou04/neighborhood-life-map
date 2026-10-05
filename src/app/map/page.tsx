@@ -7,8 +7,8 @@ import {resolveStationSearch} from "@/services/subway-search";
 import { MapExplorer } from "@/components/map-explorer";
 export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const raw=await searchParams,parsed=searchSchema.safeParse(raw),input=parsed.success?parsed.data:null;
- const canonical=input?.region?`/region/${input.region}${input.category?`/${input.category}`:""}`:"/map";
- return {title:"공공시설 지도",robots:{index:parsed.success&&Object.keys(raw).length===0,follow:true},alternates:{canonical}};
+ void input;
+ return {title:"공공시설 지도",robots:{index:false,follow:true},alternates:{canonical:"/map"}};
 }
 export default async function MapPage({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
   const parsed=searchSchema.safeParse(await searchParams);if(!parsed.success)return <div className="page-shell"><h1>지도 검색 조건을 확인해 주세요</h1></div>;

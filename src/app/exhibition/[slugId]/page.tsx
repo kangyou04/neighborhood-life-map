@@ -4,7 +4,7 @@ import {safeWebUrl} from "@/lib/validation";
 import { Text } from "@/components/language";
 import type { Metadata } from "next";
 import Link from "next/link";
-import { notFound,redirect } from "next/navigation";
+import { notFound,permanentRedirect } from "next/navigation";
 import { EventCard } from "@/components/event-card";
 import { getEvent,searchEvents } from "@/services/events";
 import { eventStatus } from "@/lib/event-dates";
@@ -12,8 +12,8 @@ import { exhibitionPath,exhibitionFacility,feeLabels } from "@/lib/event-types";
 import { FacilityActions } from "@/components/facility-actions";
 import { MapView } from "@/components/map-view";
 export const dynamic="force-dynamic";
-export async function generateMetadata({params}:{params:Promise<{slugId:string}>}):Promise<Metadata>{const e=await getEvent((await params).slugId);if(!e)return {title:"전시를 찾을 수 없습니다",robots:{index:false}};return {title:e.title,description:`${e.title} · ${e.venue_name||"장소 미제공"} · ${e.start_date||""} ~ ${e.end_date||""}`,alternates:{canonical:exhibitionPath(e)},openGraph:{title:e.title,url:exhibitionPath(e)}};}
-export default async function ExhibitionPage({params}:{params:Promise<{slugId:string}>}){const {slugId}=await params,e=await getEvent(slugId);if(!e)notFound();if(exhibitionPath(e)!==`/exhibition/${slugId}`)redirect(exhibitionPath(e));const labels={UPCOMING:"예정",ONGOING:"진행 중",ENDED:"종료",UNKNOWN:"기간 미확인"},f=exhibitionFacility(e);
+export async function generateMetadata({params}:{params:Promise<{slugId:string}>}):Promise<Metadata>{const e=await getEvent((await params).slugId);if(!e)notFound();return {title:e.title,description:`${e.title} · ${e.venue_name||"장소 미제공"} · ${e.start_date||""} ~ ${e.end_date||""}`,alternates:{canonical:exhibitionPath(e)},openGraph:{title:e.title,url:exhibitionPath(e)}};}
+export default async function ExhibitionPage({params}:{params:Promise<{slugId:string}>}){const {slugId}=await params,e=await getEvent(slugId);if(!e)notFound();if(exhibitionPath(e)!==`/exhibition/${slugId}`)permanentRedirect(exhibitionPath(e));const labels={UPCOMING:"예정",ONGOING:"진행 중",ENDED:"종료",UNKNOWN:"기간 미확인"},f=exhibitionFacility(e);
   const nearby=e.latitude!==null&&e.longitude!==null?await searchEvents({q:"",page:1,lat:e.latitude,lng:e.longitude,radius:3000}):null;
   const regional=e.region_id?await searchEvents({q:"",page:1,category:"exhibition"},e.region_id):null;const freeRegional=e.region_id?await searchEvents({q:"",page:1,category:"free-exhibition"},e.region_id):null;
   const fields=[["상태",labels[eventStatus(e.start_date,e.end_date)]],["전시 기간",`${e.start_date||"시작일 미제공"} ~ ${e.end_date||"종료일 미제공"}`],["운영 시간",e.start_time],["장소",e.venue_name],["주소",e.road_address||e.jibun_address],["요금",feeLabels[e.fee_status]],["관람료 안내",e.fee_text],["주최",e.organizer]].filter(([,v])=>v);

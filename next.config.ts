@@ -4,9 +4,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   experimental: { serverActions: { bodySizeLimit:'32kb' } },
   serverExternalPackages: ["pg"],
-  async redirects() {
-    return [{ source: "/", destination: "/map", permanent: false }];
-  },
+  htmlLimitedBots: /.*/, // Resolve metadata/status before sending crawler HTML.
   async headers() {
     return [{ source: "/(.*)", headers: [
       { key: "X-Content-Type-Options", value: "nosniff" },

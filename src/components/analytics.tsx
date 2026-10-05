@@ -1,8 +1,9 @@
 "use client";
+import {sanitizeAnalyticsUrl,trackAnalytics} from "@/lib/analytics";
 import Script from "next/script";
 import Link from "next/link";
-import {useEffect,useState,useSyncExternalStore} from "react";
-import {usePathname} from "next/navigation";
+import {useEffect,useState,useSyncExternalStore,useRef} from "react";
+import {usePathname,useSearchParams} from "next/navigation";
 import {useLanguage} from "./language";
 const key="map-analytics-consent",event="map-analytics-consent-change";
 type AnalyticsWindow=Window&{dataLayer?:unknown[];gtag?:(...args:unknown[])=>void;[key:`ga-disable-${string}`]:boolean|undefined};
@@ -16,11 +17,13 @@ const copy={
 };
 export function Analytics({measurementId,nonce}:{measurementId:string;nonce?:string}){
  const consent=useSyncExternalStore(subscribe,snapshot,()=>"unset"),pathname=usePathname(),{language}=useLanguage();
- const [ready,setReady]=useState(false),[editing,setEditing]=useState(false),text=copy[language];
+ const searchParams=useSearchParams(),pageKey=sanitizeAnalyticsUrl(`${pathname}?${searchParams}`,"https://analytics.invalid");
+ const lastView=useRef<string|null>(null);
+ const [ready,setReady]=useState(false),[editing,setEditing]=useState(false),text=copy[pathname.startsWith("/en/")?"en":language];
  const valid=/^G-[A-Z0-9]+$/.test(measurementId),allowed=consent==="granted";
  const excluded=pathname.startsWith("/board")||pathname.startsWith("/admin")||pathname.startsWith("/api");
  function choose(value:string){const w=window as unknown as AnalyticsWindow;w[`ga-disable-${measurementId}`]=value!=="granted";w.gtag?.("consent","update",{analytics_storage:value==="granted"?"granted":"denied"});if(value!=="granted")for(const part of document.cookie.split(";")){const name=part.trim().split("=")[0];if(/^_ga(?:_|$)/.test(name))for(const domain of ["",`;domain=${location.hostname}`])document.cookie=`${name}=;Max-Age=0;path=/${domain}`;}try{localStorage.setItem(key,value);}catch{}window.dispatchEvent(new Event(event));setEditing(false);}
- useEffect(()=>{if(!valid||!allowed||!ready||excluded)return;const w=window as unknown as AnalyticsWindow;let referrer="";try{const url=new URL(document.referrer);referrer=url.origin+url.pathname;}catch{}w.gtag?.("event","page_view",{page_location:location.origin+pathname,page_referrer:referrer,page_title:pathname});},[valid,allowed,ready,excluded,pathname]);
+ useEffect(()=>{const browser=window as unknown as AnalyticsWindow;browser[`ga-disable-${measurementId}`]=!allowed||excluded;if(!allowed){lastView.current=null;return;}if(!valid||!ready||excluded||lastView.current===pageKey)return;lastView.current=pageKey;const w=window as unknown as AnalyticsWindow;let referrer="";try{const url=new URL(document.referrer);referrer=sanitizeAnalyticsUrl(url.href,location.origin);}catch{}w.gtag?.("event","page_view",{page_location:sanitizeAnalyticsUrl(location.href,location.origin),page_referrer:referrer,page_title:pathname,debug_mode:["localhost","127.0.0.1"].includes(location.hostname)});window.dispatchEvent(new Event("map-analytics-ready"));if(pathname.startsWith("/place/"))trackAnalytics("facility_view",{page_type:"facility",source_component:"page"});if(pathname.includes("/subway/"))trackAnalytics("subway_station_view",{page_type:"subway",source_component:"page"});if(pathname.startsWith("/exhibition/"))trackAnalytics("exhibition_view",{page_type:"exhibition",source_component:"page"});},[valid,allowed,ready,excluded,pathname,measurementId,pageKey]);
  if(!valid)return null;
  return <section className="page-shell" aria-label={text.settings} style={{paddingTop:0,paddingBottom:24}}>
   <Link href="/privacy">{text.privacy}</Link>{" · "}<button type="button" onClick={()=>setEditing(!editing)}>{text.settings}</button>{" · "}<span>{allowed?text.on:text.off}</span>
@@ -29,6 +32,6 @@ export function Analytics({measurementId,nonce}:{measurementId:string;nonce?:str
     // Google tag distinguishes its Arguments command queue from array messages.
     // eslint-disable-next-line prefer-rest-params
     w.dataLayer!.push(arguments);
-  };w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+pathname,page_referrer:""});setReady(true);}}/>}
+  };w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:sanitizeAnalyticsUrl(location.href,location.origin),page_referrer:""});setReady(true);window.dispatchEvent(new Event("map-analytics-ready"));}}/>}
  </section>;
 }

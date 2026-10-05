@@ -43,7 +43,7 @@ export function contentSecurityPolicy(nonce: string, development: boolean, https
     // Leaflet positions markers with inline styles; scripts remain nonce restricted.
     "style-src 'self' 'unsafe-inline'",
     "img-src 'self' https: data: blob:", "font-src 'self'",
-    `connect-src 'self'${/^G-[A-Z0-9]+$/.test(process.env.GOOGLE_ANALYTICS_ID||'') ? ' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com' : ''}${development ? ' ws: wss:' : ''}`,
+    `connect-src 'self'${/^G-[A-Z0-9]+$/.test(process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID||process.env.GOOGLE_ANALYTICS_ID||'') ? ' https://www.google-analytics.com https://region1.google-analytics.com https://www.googletagmanager.com' : ''}${development ? ' ws: wss:' : ''}`,
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "frame-ancestors 'none'",
     ...(https ? ['upgrade-insecure-requests'] : []),
   ].join('; ');

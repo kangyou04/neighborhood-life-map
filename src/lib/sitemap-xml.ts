@@ -1,0 +1,3 @@
+export const sitemapLimit=10000,maxSitemapBytes=8*1024*1024;
+export function xmlEscape(value:string){return value.replace(/[<>&"']/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;","'":"&apos;"}[c]!));}
+export function sitemapXml(base:string,urls:{path:string;modified?:string}[]){const body=urls.map(u=>`<url><loc>${xmlEscape(new URL(u.path,base).href)}</loc>${u.modified?`<lastmod>${xmlEscape(u.modified)}</lastmod>`:""}</url>`).join("");const xml=`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${body}</urlset>`;if(urls.length>sitemapLimit||Buffer.byteLength(xml,"utf8")>maxSitemapBytes)throw new Error("Sitemap exceeds safe limit");return xml;}
