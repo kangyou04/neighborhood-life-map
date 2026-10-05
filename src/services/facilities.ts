@@ -1,11 +1,10 @@
 import {resolveStationSearch} from "./subway-search";
 import "server-only";
 import {cache} from "react";
-import {unstable_cache} from "next/cache";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/connection";
 import { todayKorea } from "../lib/event-dates";
-import { parseSearch,categoryByKey,visibleCategories } from "../lib/categories";
+import { parseSearch,categoryByKey } from "../lib/categories";
 import { searchSchema, type SearchInput } from "../lib/validation";
 import type { Facility, Region, SearchResult } from "../lib/types";
 export const PAGE_SIZE=24;
@@ -77,11 +76,6 @@ export async function getFacility(slugId:string,strict=true):Promise<Facility|nu
 export const getRegion=cache(async function getRegion(slug:string):Promise<Region|null> {
   try { const result=await getDb().execute(sql`SELECT r.*,count(f.id)::int AS count FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE f.coordinate_quality NOT IN ('INVALID','SUSPECT') AND NOT (f.category='CHILDCARE' AND COALESCE(f.attributes->>'운영상태','')='폐지') AND r.slug=${slug} GROUP BY r.id`); return serialize((result.rows[0] as unknown as Region)||null); } catch(error) { throw error; }
 });
-export const regionCategoryKeys=unstable_cache(async (regionId:string):Promise<string[]>=>{
-  const {clause}=buildFacilityQuery(searchSchema.parse({}),regionId);
-  const result=await getDb().execute(sql`SELECT f.category,f.fee_status FROM facilities f ${clause} GROUP BY f.category,f.fee_status`);
-  return visibleCategories.filter(c=>result.rows.some(row=>c.key==="free"?["PUBLIC_FACILITY","MUSEUM","ART_MUSEUM","CULTURAL_FACILITY"].includes(String(row.category))&&row.fee_status==="FREE":c.key==="fire"?["FIRE_STATION","FIRE_119"].includes(String(row.category)):c.key==="culture"?["MUSEUM","ART_MUSEUM","CULTURAL_FACILITY"].includes(String(row.category)):row.category===c.category)).map(c=>c.key);
-},["region-category-keys-v1"],{revalidate:300});
 export async function dataStatus() {
   try {
     const result=await getDb().execute(sql`SELECT s.*,(count(f.id)+(SELECT count(*) FROM events e WHERE e.source_id=s.id))::int AS count, (SELECT status FROM ingestion_runs i WHERE i.source_id=s.id ORDER BY started_at DESC LIMIT 1) AS status FROM facility_sources s LEFT JOIN facilities f ON f.source_id=s.id GROUP BY s.id ORDER BY s.id`);

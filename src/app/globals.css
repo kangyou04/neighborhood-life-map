@@ -105,3 +105,5 @@ body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:76
 .region-facility-grid{grid-template-columns:repeat(3,minmax(0,1fr))}.region-facility-grid .facility-card>div{min-width:0;overflow-wrap:anywhere}@media(max-width:1000px){.region-facility-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:600px){.region-facility-grid{grid-template-columns:minmax(0,1fr)}}
 
 .place-facts-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 24px;margin:20px 0}.place-facts-grid>p{margin:0;min-width:0;overflow-wrap:anywhere}.place-facts-grid>.notice{grid-column:1/-1}@media(max-width:600px){.place-facts-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 16px}}
+
+.region-toolbar{display:flex;align-items:center;gap:16px;margin:24px 0}.region-toolbar>.chips{flex:1;min-width:0;margin:0}.region-toolbar>.share-controls{flex-shrink:0}body:has(.region-toolbar) .site-footer .share-controls{display:none}@media(max-width:760px){.region-toolbar{gap:8px;align-items:flex-start}.region-toolbar>.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:8px}.region-toolbar .chip{flex-shrink:0}}
