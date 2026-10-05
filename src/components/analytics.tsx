@@ -5,7 +5,7 @@ import {useEffect,useState,useSyncExternalStore} from "react";
 import {usePathname} from "next/navigation";
 import {useLanguage} from "./language";
 const key="map-analytics-consent",event="map-analytics-consent-change";
-type AnalyticsWindow=Window&{dataLayer?:unknown[][];gtag?:(...args:unknown[])=>void;[key:`ga-disable-${string}`]:boolean|undefined};
+type AnalyticsWindow=Window&{dataLayer?:unknown[];gtag?:(...args:unknown[])=>void;[key:`ga-disable-${string}`]:boolean|undefined};
 function snapshot(){try{return localStorage.getItem(key)||"unset";}catch{return "unset";}}
 function subscribe(fn:()=>void){window.addEventListener(event,fn);window.addEventListener("storage",fn);return()=>{window.removeEventListener(event,fn);window.removeEventListener("storage",fn);};}
 const copy={
@@ -25,6 +25,10 @@ export function Analytics({measurementId,nonce}:{measurementId:string;nonce?:str
  return <section className="page-shell" aria-label={text.settings} style={{paddingTop:0,paddingBottom:24}}>
   <Link href="/privacy">{text.privacy}</Link>{" · "}<button type="button" onClick={()=>setEditing(!editing)}>{text.settings}</button>{" · "}<span>{allowed?text.on:text.off}</span>
   {(consent==="unset"||editing)&&<div><p>{text.notice}</p><button type="button" onClick={()=>choose("granted")}>{text.allow}</button>{" "}<button type="button" onClick={()=>choose("denied")}>{text.deny}</button></div>}
-  {allowed&&!excluded&&<Script id="google-analytics" nonce={nonce} src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} strategy="afterInteractive" onLoad={()=>{const w=window as unknown as AnalyticsWindow;w.dataLayer=w.dataLayer||[];w.gtag=(...args)=>w.dataLayer!.push(args);w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+pathname,page_referrer:""});setReady(true);}}/>}
+  {allowed&&!excluded&&<Script id="google-analytics" nonce={nonce} src={`https://www.googletagmanager.com/gtag/js?id=${measurementId}`} strategy="afterInteractive" onLoad={()=>{const w=window as unknown as AnalyticsWindow;w.dataLayer=w.dataLayer||[];w.gtag=function(){
+    // Google tag distinguishes its Arguments command queue from array messages.
+    // eslint-disable-next-line prefer-rest-params
+    w.dataLayer!.push(arguments);
+  };w.gtag("consent","default",{analytics_storage:"granted",ad_storage:"denied",ad_user_data:"denied",ad_personalization:"denied"});w.gtag("js",new Date());w.gtag("config",measurementId,{send_page_view:false,allow_google_signals:false,allow_ad_personalization_signals:false,page_location:location.origin+pathname,page_referrer:""});setReady(true);}}/>}
  </section>;
 }

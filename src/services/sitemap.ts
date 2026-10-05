@@ -4,7 +4,8 @@ import { todayKorea } from "@/lib/event-dates";
 // The database creates and counts URLs; each response loads at most 40,000.
 const urlQuery=`
 WITH active_facilities AS (SELECT * FROM facilities WHERE coordinate_quality NOT IN ('SUSPECT','INVALID') AND NOT(category='CHILDCARE' AND COALESCE(attributes->>'운영상태','')='폐지')),
-regional AS (SELECT r.id AS region_key,f.category,f.fee_status,f.updated_at FROM regions r JOIN active_facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR r.sigungu=f.sigungu) AND (r.eup_myeon_dong IS NULL OR r.eup_myeon_dong=f.eup_myeon_dong))
+regional_facilities AS (SELECT sido,sigungu,eup_myeon_dong,category,fee_status,max(updated_at) AS updated_at FROM active_facilities GROUP BY sido,sigungu,eup_myeon_dong,category,fee_status),
+regional AS (SELECT r.id AS region_key,f.category,f.fee_status,f.updated_at FROM regions r JOIN regional_facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR r.sigungu=f.sigungu) AND (r.eup_myeon_dong IS NULL OR r.eup_myeon_dong=f.eup_myeon_dong))
 SELECT '/map' AS path,NULL::timestamptz AS modified
 UNION ALL SELECT CASE WHEN source_id='seoul-subway' THEN '/subway/'||replace(slug,'subway-','') ELSE '/place/'||slug||'-'||id::text END,updated_at FROM active_facilities WHERE source_id='seoul-subway' OR COALESCE(road_address,jibun_address,address_detail) IS NOT NULL
 UNION ALL SELECT '/region/'||region_key,max(updated_at) FROM regional GROUP BY region_key
