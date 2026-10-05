@@ -61,6 +61,7 @@ export const translations:Record<string,readonly [string,string,string]>={
 "가까운 동 주민센터":["Nearby local administration centers","附近的居民服务中心","近くの住民センター"],
 "우리 지역 구청":["Your district office","所在地区的区政府","地域の区役所"],
 "게시판":["Community board", "留言板", "掲示板"],
+"오류/건의":["Errors / Suggestions", "错误 / 建议", "不具合 / ご提案"],
 "건의사항 · 오류 신고":["Suggestions & error reports", "建议与错误报告", "ご意見・不具合報告"],
 "함께 만드는 생활지도":["A map we build together", "共同完善生活地图", "みんなで作る生活マップ"],
 "건의사항이나 잘못된 시설 정보, 이용 중 발생한 오류를 남겨주세요.":["Share suggestions, incorrect facility information or problems using the site.", "请留下建议、错误设施信息或使用中遇到的问题。", "ご意見、施設情報の誤り、利用中の不具合をお寄せください。"],
