@@ -78,7 +78,8 @@ body:has(.map-layout) .map-layout{height:calc(100dvh - 65px)}@media(max-width:76
  .desktop-panel-toggle:hover,.desktop-panel-toggle[aria-expanded="true"]{background:var(--green);color:white}
  .map-layout>.map-sidebar{display:none;position:absolute;left:64px;top:0;bottom:0;width:340px;background:white;z-index:600;padding:16px;box-shadow:4px 0 12px #0001}
  .map-layout[data-panel-open="true"]>.map-sidebar{display:block}
- .desktop-panel-edge{display:flex;align-items:center;justify-content:center;position:absolute;left:64px;top:50%;transform:translateY(-50%);width:24px;height:52px;z-index:650;background:white;border:1px solid var(--line);border-left:0;border-radius:0 9px 9px 0;color:var(--ink);font-size:26px;box-shadow:3px 0 6px #0001}
+ .desktop-panel-edge{display:flex;align-items:center;justify-content:center;position:absolute;left:64px;top:50%;transform:translateY(-50%);width:28px;height:56px;padding:0;z-index:650;background:white;border:1px solid var(--line);border-left:0;border-radius:0 9px 9px 0;color:var(--ink);font-size:26px;box-shadow:3px 0 6px #0001}
+ .desktop-panel-edge svg{display:block;flex-shrink:0}.desktop-panel-edge[aria-expanded="true"] svg{transform:rotate(180deg)}
  .map-layout[data-panel-open="true"]>.desktop-panel-edge{left:404px}
  .map-categories{inset:64px auto 0 0;width:64px;pointer-events:auto;background:white;border-right:1px solid var(--line)}
  .map-categories>.chips{position:static;display:flex;flex-direction:column;flex-wrap:nowrap;gap:0;height:100%;overflow-x:hidden;overflow-y:auto;white-space:normal;margin:0;padding:0;touch-action:pan-y;cursor:auto;scrollbar-width:thin}
