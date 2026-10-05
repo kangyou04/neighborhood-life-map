@@ -9,6 +9,7 @@ export const leafletProvider:MapProvider={
     const L=await import("leaflet");
     signal?.throwIfAborted();
     const map=L.map(container,{preferCanvas:false}).setView([37.5665,126.978],12);
+    map.attributionControl.setPrefix(false);
     L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png",{attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',maxZoom:19}).addTo(map);
     const layer=L.layerGroup().addTo(map);
     const crimeLayer=L.layerGroup().addTo(map);
