@@ -1,4 +1,5 @@
 import {cache} from "react";
+import {unstable_cache} from "next/cache";
 import {ShareControls} from "./share-controls";
 import {addressOf} from "@/lib/types";
 import {siteUrl} from "@/lib/site-url";
@@ -14,7 +15,7 @@ import { getRegion, searchFacilities } from "@/services/facilities";
 import { categoryByKey,visibleCategories } from "@/lib/categories";
 import { FacilityCard } from "./facility-card";
 import { MapView } from "./map-view";
-const regionFacilities=cache((regionId:string,category:string|undefined,page:number)=>searchFacilities({category,page},regionId));
+const regionFacilities=cache(unstable_cache(async (regionId:string,category:string|undefined,page:number)=>{const result=await searchFacilities({category,page},regionId);if(!result.available)throw new Error("Region data unavailable");return result;},["region-facilities-v1"],{revalidate:60}));
 export async function regionMetadata(slug:string,key?:string,period?:"current"|"week"|"weekend"|"month",page=1):Promise<Metadata>{
   const region=await getRegion(slug),c=categoryByKey(key==="free-museum"?"museum":key);const eventMode=["exhibition","free-exhibition"].includes(key||"");if(!region||(key&&!c&&!eventMode))notFound();
   const input=searchSchema.parse({category:key,period,page});const result=eventMode?await searchEvents(input,region.id):await regionFacilities(region.id,key,page);if(!result.available)throw new Error("Region data unavailable");if(page>Math.max(1,Math.ceil(result.total/24)))notFound();

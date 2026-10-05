@@ -1,6 +1,7 @@
 import {resolveStationSearch} from "./subway-search";
 import "server-only";
 import {cache} from "react";
+import {unstable_cache} from "next/cache";
 import { sql } from "drizzle-orm";
 import { getDb } from "../db/connection";
 import { todayKorea } from "../lib/event-dates";
@@ -73,9 +74,9 @@ export async function getFacility(slugId:string,strict=true):Promise<Facility|nu
   if(!id) return null;
   try { const result=await getDb().execute(sql`SELECT ${publicFields} FROM facilities f WHERE id=${id}::uuid LIMIT 1`); return serialize((result.rows[0] as unknown as Facility)||null); } catch(error) { if(strict)throw error;return null; }
 }
-export const getRegion=cache(async function getRegion(slug:string):Promise<Region|null> {
+export const getRegion=cache(unstable_cache(async function getRegion(slug:string):Promise<Region|null> {
   try { const result=await getDb().execute(sql`SELECT r.*,count(f.id)::int AS count FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE f.coordinate_quality NOT IN ('INVALID','SUSPECT') AND NOT (f.category='CHILDCARE' AND COALESCE(f.attributes->>'운영상태','')='폐지') AND r.slug=${slug} GROUP BY r.id`); return serialize((result.rows[0] as unknown as Region)||null); } catch(error) { throw error; }
-});
+},["region-lookup-v1"],{revalidate:60}));
 export async function dataStatus() {
   try {
     const result=await getDb().execute(sql`SELECT s.*,(count(f.id)+(SELECT count(*) FROM events e WHERE e.source_id=s.id))::int AS count, (SELECT status FROM ingestion_runs i WHERE i.source_id=s.id ORDER BY started_at DESC LIMIT 1) AS status FROM facility_sources s LEFT JOIN facilities f ON f.source_id=s.id GROUP BY s.id ORDER BY s.id`);
