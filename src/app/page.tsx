@@ -1,8 +1,8 @@
 import MapPage from "./map/page";
 import {headers} from "next/headers";
 import {siteUrl} from "@/lib/site-url";
-export const metadata = { title:{absolute:"우리동네 생활지도 | 공공시설·안전·문화·지하철 정보"},description:"공공데이터를 기반으로 내 주변 무료 공공시설, 경찰·119, 어린이집, 박물관·미술관, 전시와 지하철 정보를 지도와 상세페이지에서 확인하세요.",alternates: { canonical: "/" } };
+export const metadata = { title:{absolute:"우생지 | 우리동네 생활지도"},description:"공공데이터를 기반으로 내 주변 무료 공공시설, 경찰·119, 어린이집, 박물관·미술관, 전시와 지하철 정보를 지도와 상세페이지에서 확인하세요.",alternates: { canonical: "/" } };
 export default async function Home({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}) {
-  const website={"@context":"https://schema.org","@type":"WebSite",name:"우리동네 생활지도",alternateName:["Neighborhood Life Map"],url:new URL("/",siteUrl()).href};
-  return <><MapPage searchParams={searchParams} showHeading={false}/><section className="page-shell home-discovery" aria-labelledby="home-title"><script nonce={(await headers()).get("x-nonce")||undefined} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(website).replace(/</g,"\\u003c")}}/><h1 id="home-title">우리동네 생활지도</h1><p>우리동네 생활지도는 공공데이터를 바탕으로 가까운 공공시설과 생활정보를 찾는 서비스입니다. 무료 공공시설과 어린이집, 경찰·소방시설부터 박물관·미술관과 전시, 지하철까지 지도와 상세페이지에서 살펴볼 수 있습니다. 더운 날의 그늘막이나 눈 오는 날 필요한 제설함을 찾고, 시설별 연락처와 데이터 출처·기준일도 함께 확인하세요.</p></section></>;
+  const website={"@context":"https://schema.org","@type":"WebSite",name:"우생지",alternateName:["우리동네 생활지도","Usaengji"],url:new URL("/",siteUrl()).href};
+  return <><MapPage searchParams={searchParams} showHeading={false}/><section className="page-shell home-discovery" aria-labelledby="home-title"><script nonce={(await headers()).get("x-nonce")||undefined} type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify(website).replace(/</g,"\\u003c")}}/><h1 id="home-title">우생지</h1><p>우생지는 ‘우리동네 생활지도’의 줄임말로, 공공데이터를 바탕으로 가까운 공공시설과 생활정보를 찾는 서비스입니다. 무료 공공시설과 어린이집, 경찰·소방시설부터 박물관·미술관과 전시, 지하철까지 지도와 상세페이지에서 살펴볼 수 있습니다. 더운 날의 그늘막이나 눈 오는 날 필요한 제설함을 찾고, 시설별 연락처와 데이터 출처·기준일도 함께 확인하세요.</p></section></>;
 }
