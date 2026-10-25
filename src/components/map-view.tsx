@@ -12,13 +12,13 @@ import type { MapHandle,Bounds,MapAggregate } from "@/map/provider";
 import { addressOf,type Facility } from "@/lib/types";
 import { categoryByValue } from "@/lib/categories";
 import { FacilityActions } from "./facility-actions";
-export function MapView({facilities,initialTotal=facilities.length,onBounds,onResults,onNearby,query="",category,categories,lat,lng,radius,free,subtype,period,region,interactive=true,weather,viewport,crime=false}:{facilities:Facility[];initialTotal?:number;onBounds?:(bounds:Bounds)=>void;onResults?:(rows:Facility[],total:number,unlocated?:boolean)=>void;onNearby?:(latitude:number,longitude:number,name:string)=>void;query?:string;category?:string;categories?:string;lat?:number;lng?:number;radius?:number;free?:string;subtype?:string;period?:string;region?:string;interactive?:boolean;weather?:React.ReactNode;viewport?:string;crime?:boolean}) {
+export function MapView({facilities,initialTotal=facilities.length,onBounds,onResults,onNearby,query="",category,categories,lat,lng,radius,free,subtype,period,region,interactive=true,weather,viewport,crime=false}:{facilities:Facility[];initialTotal?:number;onBounds?:(bounds:Bounds)=>void;onResults?:(rows:Facility[],total:number,unlocated?:boolean,notices?:string[])=>void;onNearby?:(latitude:number,longitude:number,name:string)=>void;query?:string;category?:string;categories?:string;lat?:number;lng?:number;radius?:number;free?:string;subtype?:string;period?:string;region?:string;interactive?:boolean;weather?:React.ReactNode;viewport?:string;crime?:boolean}) {
   const {language,t}=useLanguage();const languageRef=useRef(language);const displayedRows=useRef(facilities);
   const displayedAggregates=useRef<MapAggregate[]|null>(null);
   const container=useRef<HTMLDivElement>(null);const handle=useRef<MapHandle|null>(null);
   const [selected,setSelected]=useState<Facility|null>(null);const [fallback,setFallback]=useState(false);const [status,setStatus]=useState("");
   const [selectedCrime,setSelectedCrime]=useState<CrimeStatistic|null>(null),[crimeMessage,setCrimeMessage]=useState("");const crimeRows=useRef<CrimeStatistic[]>([]);
-  const selectAggregate=useCallback(async(id:string)=>{const r=await fetch(`/api/facilities/${id}`);if(r.ok){const f=await r.json();setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);}},[]);
+  const selectAggregate=useCallback(async(id:string)=>{const current=displayedRows.current.find(f=>f.id===id);if(current){setSelectedCrime(null);setSelected(current);return;}const r=await fetch(`/api/facilities/${id}`);if(r.ok){const f=await r.json();setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);}},[]);
   useEffect(()=>{if(!crime){crimeRows.current=[];handle.current?.setCrimeStatistics([],setSelectedCrime);return;}const abort=new AbortController();fetch("/api/crime",{signal:abort.signal,cache:"no-cache"}).then(async r=>{if(!r.ok)throw new Error();return r.json();}).then(data=>{if(abort.signal.aborted)return;crimeRows.current=data.statistics;handle.current?.setCrimeStatistics(data.statistics,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);setCrimeMessage(data.statistics.length?"":"범죄 통계가 없습니다.");}).catch(()=>{if(!abort.signal.aborted)setCrimeMessage("범죄 통계를 불러오지 못했습니다.");});return()=>abort.abort();},[crime]);
   useEffect(()=>{languageRef.current=language;if(displayedAggregates.current)handle.current?.setAggregates(displayedAggregates.current,id=>void selectAggregate(id),language);else handle.current?.setFacilities(displayedRows.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},language);handle.current?.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},language);},[language,selectAggregate]);
   const [locationMessage,setLocationMessage]=useState("");
@@ -28,19 +28,20 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
   useEffect(()=>{
     if(!container.current)return;
     const initAbort=new AbortController();let disposed=false;let timer:ReturnType<typeof setTimeout>;let abort:AbortController|undefined;let localHandle:MapHandle|null=null;let lastBounds:Bounds|undefined;let lastZoom=12;
-    const resultCache=new Map<string,{at:number;result:{facilities:Facility[];total:number;aggregates?:MapAggregate[]}}>();
+    const resultCache=new Map<string,{at:number;result:{facilities:Facility[];total:number;aggregates?:MapAggregate[];notices?:string[]}}>();
     refresh.current=()=>{clearTimeout(timer);if(lastBounds)void request(lastBounds,lastZoom);};
     async function request(bounds:Bounds,zoom:number) {
       if(!interactive)return;abort?.abort();abort=new AbortController();const requestAbort=abort;
+      if(filterChanged.current){setSelected(null);displayedRows.current=[];displayedAggregates.current=null;handle.current?.setFacilities([],()=>{});callbacks.current.onResults?.([],0,false,["시설 정보를 불러오는 중입니다."]);}
       const values=options.current;const params=new URLSearchParams({bbox:bounds.join(","),limit:"100",zoom:String(zoom)});
       for(const key of ["free","subtype","period","region"] as const)if(values[key])params.set(key,values[key]);
       if(values.query)params.set("q",values.query);if(values.category)params.set("category",values.category);if(values.categories)params.set("categories",values.categories);
       if(values.lat!==undefined&&values.lng!==undefined){params.set("lat",String(values.lat));params.set("lng",String(values.lng));params.set("radius",String(values.radius||1000));}
       try {
         const cacheKey=params.toString(),cached=resultCache.get(cacheKey);
-        let result:{facilities:Facility[];total:number;aggregates?:MapAggregate[]};
+        let result:{facilities:Facility[];total:number;aggregates?:MapAggregate[];notices?:string[]};
         if(cached&&Date.now()-cached.at<30000)result=cached.result;
-        else{const response=await fetch(`/api/facilities?${params}`,{signal:requestAbort.signal});if(!response.ok)throw new Error("unavailable");result=await response.json();if(disposed||requestAbort.signal.aborted)return;if(resultCache.size>=20)resultCache.delete(resultCache.keys().next().value!);resultCache.set(cacheKey,{at:Date.now(),result});}
+        else{const response=await fetch(`/api/facilities?${params}`,{signal:requestAbort.signal});if(!response.ok){if(disposed||requestAbort.signal.aborted)return;const failed=await response.json().catch(()=>({}));callbacks.current.onResults?.([],0,false,failed.notices||["시설 정보를 불러오지 못했습니다. 잠시 후 다시 선택해 주세요."]);setSelected(null);handle.current?.setFacilities([],()=>{});throw new Error("unavailable");}result=await response.json();if(disposed||requestAbort.signal.aborted)return;if(resultCache.size>=20)resultCache.delete(resultCache.keys().next().value!);resultCache.set(cacheKey,{at:Date.now(),result});}
         if(disposed||requestAbort.signal.aborted)return;
         if(filterChanged.current){setSelected(null);filterChanged.current=false;}
         displayedRows.current=result.facilities;
@@ -48,9 +49,9 @@ export function MapView({facilities,initialTotal=facilities.length,onBounds,onRe
         if(result.aggregates)handle.current?.setAggregates(result.aggregates,id=>void selectAggregate(id),languageRef.current);
         else handle.current?.setFacilities(result.facilities,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);
         const unlocated=!values.category&&!values.categories&&result.total===0&&initial.current.some(f=>f.latitude===null||f.longitude===null);
-        callbacks.current.onResults?.(unlocated?initial.current:result.facilities,unlocated?initialTotal:result.total,unlocated);
-        setStatus(result.total>100?`이 지도 영역에 ${result.total.toLocaleString()}곳 · 전체 시설을 묶어 표시합니다. 확대하면 자세히 볼 수 있어요`:result.total?`이 지도 영역에 ${result.total.toLocaleString()}곳` : "이 지도 영역에는 좌표가 확인된 시설이 없습니다.");
-      }catch(e){if((e as Error).name!=="AbortError"&&!disposed)setStatus("시설 정보를 불러오지 못했습니다. 기존 표시를 유지합니다.");}
+        callbacks.current.onResults?.(unlocated?initial.current:result.facilities,unlocated?initialTotal:result.total,unlocated,result.notices);
+        setStatus(result.total>100?`이 지도 영역에 ${result.total.toLocaleString()}곳 · 최대 100개 목록을 표시합니다. 확대하면 범위를 좁힐 수 있어요`:result.total?`이 지도 영역에 ${result.total.toLocaleString()}곳` : "이 지도 영역에는 좌표가 확인된 시설이 없습니다.");
+      }catch(e){if((e as Error).name!=="AbortError"&&!disposed&&!requestAbort.signal.aborted){setStatus("시설 정보를 불러오지 못했습니다.");callbacks.current.onResults?.([],0,false,["시설 정보를 불러오지 못했습니다. 잠시 후 다시 선택해 주세요."]);setSelected(null);handle.current?.setFacilities([],()=>{});}}
     }
     leafletProvider.create(container.current,(bounds,zoom)=>{lastBounds=bounds;lastZoom=zoom;callbacks.current.onBounds?.(bounds);clearTimeout(timer);timer=setTimeout(()=>request(bounds,zoom),400);},initAbort.signal).then(h=>{
       if(disposed){h.destroy();return;}localHandle=h;handle.current=h;h.setFacilities(initial.current,f=>{setSelectedCrime(null);trackAnalytics("map_marker_click",{category:f.category,source_component:"marker"});setSelected(f);},languageRef.current);h.setCrimeStatistics(crimeRows.current,row=>{setSelected(null);setSelectedCrime(row);},languageRef.current);if(viewport)h.fitBounds(viewport.split(",").map(Number) as Bounds);else if(!interactive||options.current.query||options.current.region)h.fitFacilities(initial.current);

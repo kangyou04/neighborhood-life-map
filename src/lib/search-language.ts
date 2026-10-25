@@ -1,5 +1,7 @@
 // Curated aliases leave official names and addresses unchanged.
 const aliases:Record<string,string>={subway:"지하철",exhibition:"전시",
+ "public restroom":"화장실",restroom:"화장실",toilet:"화장실",parking:"주차장","seoul bike":"따릉이","rental space":"대여공간",performance:"공연",
+ "卫生间":"화장실","停车场":"주차장","公共自行车":"따릉이","演出":"공연","トイレ":"화장실","駐車場":"주차장","タルンイ":"따릉이","公演":"공연",
  "community center":"주민센터","district office":"구청","police station":"경찰","fire station":"소방","snow box":"제설함","shade shelter":"그늘막","art museum":"미술관",childcare:"어린이집",nursery:"어린이집",museum:"박물관",police:"경찰",fire:"소방",shade:"그늘막",free:"무료",
  "居民中心":"주민센터","区政府":"구청","警察局":"경찰","消防站":"소방","除雪箱":"제설함","遮阳棚":"그늘막","幼儿园":"어린이집","博物馆":"박물관","美术馆":"미술관","免费":"무료",
  "住民センター":"주민센터","区役所":"구청","警察署":"경찰","消防署":"소방","日よけ":"그늘막","保育園":"어린이집","博物館":"박물관","美術館":"미술관","無料":"무료",

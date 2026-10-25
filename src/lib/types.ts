@@ -13,6 +13,6 @@ export interface Facility {
   source_reference_date: string | null; last_synced_at: string; updated_at: string; distance_m?: number | null; current_exhibitions?:number;
 }
 export interface Region { id: string; slug: string; name: string; sido: string; sigungu: string | null; eup_myeon_dong: string | null; count: number }
-export interface SearchResult { facilities: Facility[]; regions: Region[]; total: number; page: number; available: boolean }
-export const placePath = (f: Pick<Facility, "slug" | "id"> & Partial<Pick<Facility,"source_id">>) => f.source_id==="seoul-subway"?`/subway/${f.slug.replace(/^subway-/,"")}`:f.source_id==="exhibition"?`/exhibition/${f.slug}-${f.id}`:`/place/${f.slug}-${f.id}`;
+export interface SearchResult { facilities: Facility[]; regions: Region[]; total: number; page: number; available: boolean; notices?:string[] }
+export const placePath = (f: Pick<Facility, "slug" | "id"> & Partial<Pick<Facility,"source_id">>) => f.source_id?.startsWith("discovery-")?`/discover/${encodeURIComponent(f.id)}`:f.source_id==="seoul-subway"?`/subway/${f.slug.replace(/^subway-/,"")}`:f.source_id==="exhibition"?`/exhibition/${f.slug}-${f.id}`:`/place/${f.slug}-${f.id}`;
 export const addressOf = (f: Pick<Facility, "road_address" | "jibun_address" | "address_detail">) => [f.road_address || f.jibun_address, f.address_detail].filter(Boolean).join(" ");

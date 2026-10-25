@@ -2,7 +2,7 @@ import { z } from "zod";
 import { categories } from "./categories";
 export const searchSchema = z.object({
   q: z.string().trim().max(120).default(""),
-  category: z.enum(["subway", "free", "police", "fire", "119", "shade", "snow-box", "childcare", "museum", "art-museum", "culture", "community-center", "district-office", "free-museum", "exhibition", "free-exhibition"]).optional(),
+  category: z.enum(["restroom","parking","bike","rental","performance","subway", "free", "police", "fire", "119", "shade", "snow-box", "childcare", "museum", "art-museum", "culture", "community-center", "district-office", "free-museum", "exhibition", "free-exhibition"]).optional(),
   categories: z.string().max(200).refine(value=>{const keys=value.split(",");return keys.length<=categories.length&&keys.every(key=>categories.some(c=>c.key===key))&&new Set(keys).size===keys.length;},"시설 종류를 확인하세요.").optional(),
   crime:z.enum(["1"]).optional(),
   viewport:z.string().max(160).regex(/^-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?,-?\d+(\.\d+)?$/).optional(),

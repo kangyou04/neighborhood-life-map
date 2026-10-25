@@ -3,6 +3,11 @@ export type Language=typeof languages[number];
 export function validLanguage(value:unknown):Language{return languages.includes(value as Language)?value as Language:"ko";}
 // Interface copy is curated; official facility names, addresses and agency names remain unchanged.
 export const translations:Record<string,readonly [string,string,string]>={
+"화장실":["Restrooms","卫生间","トイレ"],
+"주차장":["Parking","停车场","駐車場"],
+"따릉이":["Seoul Bike","首尔公共自行车","ソウル自転車"],
+"무료 대여공간":["Free rental spaces","免费借用空间","無料貸出スペース"],
+"공연":["Performances","演出","公演"],
 "글이 변경되었습니다. 다시 확인해 주세요.":["The post has changed. Please check again.", "帖子已发生变化，请重新确认。", "投稿が変更されています。再度確認してください。"],
 "처리하지 못했습니다. 잠시 후 다시 시도해 주세요.":["Unable to process. Please try again shortly.", "处理失败，请稍后重试。", "処理できませんでした。しばらくしてから再試行してください。"],
 "비밀번호는 8~128자로 입력해 주세요. 제목과 내용을 확인해 주세요.":["Enter an 8–128 character password and check the title and content.", "请输入8至128个字符的密码，并检查标题和内容。", "8〜128文字のパスワードを入力し、タイトルと本文を確認してください。"],

@@ -1,5 +1,10 @@
 import { normalizeSearchLanguage } from "./search-language";
 export const categories = [
+  {key:"restroom",category:"RESTROOM",label:"화장실",description:"공중·개방화장실",icon:"restroom",color:"blue",aliases:["화장실","공중화장실","개방화장실"]},
+  {key:"parking",category:"PARKING",label:"주차장",description:"공영주차장·요금·운영시간",icon:"parking",color:"blue",aliases:["주차장","공영주차장","주차"]},
+  {key:"bike",category:"BIKE",label:"따릉이",description:"대여소·대여 가능 자전거",icon:"bike",color:"green",aliases:["따릉이","자전거대여소"]},
+  {key:"rental",category:"RENTAL_SPACE",label:"무료 대여공간",description:"무료 회의실·공공 대관공간",icon:"building",color:"green",aliases:["대여공간","대관","회의실"]},
+  {key:"performance",category:"PERFORMANCE",label:"공연",description:"서울 공연 일정·공연장",icon:"theater",color:"purple",aliases:["공연","연극","뮤지컬","콘서트"]},
   {key:"subway",category:"SUBWAY_STATION",label:"지하철",description:"역·노선·실시간 도착",icon:"train",color:"blue",aliases:["지하철","지하철역","역"]},
   { key: "free", category: "PUBLIC_FACILITY", label: "무료시설", description: "함께 쓰는 공공 공간", icon: "building", color: "green", aliases: ["무료", "무료시설", "공공시설"] },
   { key: "police", category: "POLICE", label: "경찰", description: "우리 동네를 지키는 곳", icon: "shield", color: "blue", aliases: ["경찰", "경찰서", "지구대", "파출소"] },
@@ -24,7 +29,7 @@ export const categoryByValue = (value: string) => categories.find(c => c.categor
 export function parseSearch(query: string, selected?: string) {
   query=normalizeSearchLanguage(query);
   // Separate explicit Korean search intents even when typed without spaces.
-  query=query.replace(/(그늘막|제설함|경찰서|지구대|파출소|어린이집|미술관|박물관|주민센터|구청|무료|전시회|전시)/g," $1 ");
+  query=query.replace(/(공중화장실|개방화장실|화장실|공영주차장|주차장|따릉이|대여공간|회의실|공연|연극|뮤지컬|콘서트|그늘막|제설함|경찰서|지구대|파출소|어린이집|미술관|박물관|주민센터|구청|무료|전시회|전시)/g," $1 ");
   const tokens = query.trim().split(/\s+/).filter(Boolean);
   const inferred = [...categories.filter(c=>["childcare","museum","art-museum","culture","community-center","district-office","subway"].includes(c.key)),...categories.filter(c=>!["childcare","museum","art-museum","culture","community-center","district-office","subway"].includes(c.key))].find(c => tokens.some(t => (c.aliases as readonly string[]).includes(t)));
   const category = categoryByKey(selected) ?? inferred;

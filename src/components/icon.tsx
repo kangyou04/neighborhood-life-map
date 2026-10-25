@@ -1,5 +1,8 @@
 import type { CSSProperties } from "react";
 const paths: Record<string, React.ReactNode> = {
+  restroom: <><circle cx="7" cy="4" r="2"/><circle cx="17" cy="4" r="2"/><path d="M4 9h6v6H8v6H6v-6H4V9Zm11 0h4l2 8h-3v4h-2v-4h-3l2-8Z"/></>,
+  parking: <><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M9 17V7h4a3 3 0 0 1 0 6H9"/></>,
+  bike: <><circle cx="5" cy="16" r="4"/><circle cx="19" cy="16" r="4"/><path d="m5 16 5-9 5 9H5m10 0 3-12h-3M8 7h5"/></>,
   train: <><rect x="5" y="3" width="14" height="15" rx="4"/><path d="M5 10h14M12 3v7M8 18l-3 4m11-4 3 4M7 21h10"/><circle cx="8.5" cy="14" r=".7"/><circle cx="15.5" cy="14" r=".7"/></>,
   painting: <><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="8" cy="9" r="1.5"/><path d="m4 17 5-5 4 4 3-6 5 7"/></>,
   theater: <><path d="M3 4h10v6c0 4-5 6-5 6s-5-2-5-6V4Zm10 3h8v7c0 4-5 7-5 7s-5-2-5-5"/><path d="M6 8h1m3 0h1m-5 3c1 2 3 2 4 0m5-1h1m2 0h1m-5 7c1-2 3-2 4 0"/></>,
