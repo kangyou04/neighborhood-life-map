@@ -86,7 +86,7 @@ export async function searchFacilities(raw:unknown,regionId?:string,limit=PAGE_S
       const r=await getDb().execute(sql`SELECT r.name,r.sido,r.sigungu,min(f.longitude)::float8 AS west,min(f.latitude)::float8 AS south,max(f.longitude)::float8 AS east,max(f.latitude)::float8 AS north FROM regions r JOIN facilities f ON f.sido=r.sido AND (r.sigungu IS NULL OR f.sigungu=r.sigungu) AND (r.eup_myeon_dong IS NULL OR f.eup_myeon_dong=r.eup_myeon_dong) WHERE r.id=${scope} AND f.latitude IS NOT NULL GROUP BY r.id`);
       const region=r.rows[0];if(!region)throw new Error("Region unavailable");
       const margin=.0001;externalInput={...input,q:[input.q,region.sido,region.sigungu,region.name].filter(Boolean).filter((value,index,values)=>values.indexOf(value)===index).join(" "),bbox:[Number(region.west)-margin,Number(region.south)-margin,Number(region.east)+margin,Number(region.north)+margin].join(",")};
-    }catch{return {facilities:[],regions:[],total:0,page:input.page,available:false,notices:["지역 범위를 확인하지 못했습니다. 지도에서 다시 선택해 주세요."]};}
+    }catch{if(database)return searchDatabaseFacilities(database,regionId,limit);return {facilities:[],regions:[],total:0,page:input.page,available:false,notices:["지역 범위를 확인하지 못했습니다. 지도에서 다시 선택해 주세요."]};}
   }
   const [base,extra]=await Promise.all([database?searchDatabaseFacilities({...database,page:1},regionId,limit*input.page):Promise.resolve(null),searchDiscovery({...externalInput,page:1},limit*input.page)]);
   // Interleave sources so a large original category cannot hide a newly selected layer.
