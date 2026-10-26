@@ -223,3 +223,5 @@ body:has(.map-layout){--line:#dce4de;--soft:#f6f8f5;--muted:#58695f}
 }
 
 .phone-copy{flex-wrap:wrap}.phone-copy>a{user-select:text}.phone-copy .copy-failure{flex-basis:100%;color:#71401f;font-size:12px;line-height:1.6}
+
+.map-loading{padding:20px 4px;color:var(--muted);font-size:13px}

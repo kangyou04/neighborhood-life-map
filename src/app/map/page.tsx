@@ -1,3 +1,5 @@
+import {unstable_cache} from "next/cache";
+import type {SearchResult} from "@/lib/types";
 import {siteUrl} from "@/lib/site-url";
 import { searchEvents } from "@/services/events";
 import { exhibitionFacility } from "@/lib/event-types";
@@ -6,6 +8,7 @@ import { searchSchema } from "@/lib/validation";
 import { parseSearch } from "@/lib/categories";
 import {resolveStationSearch} from "@/services/subway-search";
 import { MapExplorer } from "@/components/map-explorer";
+const mapSubtypes=unstable_cache(childcareSubtypes,["map-childcare-subtypes-v1"],{revalidate:3600});
 export async function generateMetadata({searchParams}:{searchParams:Promise<Record<string,string|string[]|undefined>>}){
  const raw=await searchParams,parsed=searchSchema.safeParse(raw),input=parsed.success?parsed.data:null;
  void input;
@@ -18,6 +21,8 @@ export default async function MapPage({searchParams,showHeading=true}:{searchPar
   if(intent.eventSearch&&!input.categories){input.category=input.free||input.category==="free-exhibition"?"free-exhibition":"exhibition";if(!input.period&&intent.period)input.period=intent.period;const events=await searchEvents(input,undefined,undefined,60);return <MapExplorer shareBaseUrl={siteUrl()} showHeading={showHeading} key={JSON.stringify(input)} initial={{facilities:events.events.map(exhibitionFacility),regions:[],total:events.total,page:input.page,available:events.available}} input={input}/>;}
   if(!input.categories&&category)input.category=category.key;
   if(input.category==="119")input.category="fire";
-  const result=await searchFacilities(input,undefined,60);
-  return <MapExplorer shareBaseUrl={siteUrl()} showHeading={showHeading} key={JSON.stringify(input)} initial={result} input={input} subtypes={await childcareSubtypes()}/>;
+  // A positioned map already fetches its visible bounds on the client. Do not wait for the same remote data twice.
+  const seedSearch=Boolean((input.q.trim()||input.region)&&!input.viewport);
+  const [result,subtypes]=await Promise.all([seedSearch?searchFacilities(input,undefined,60):Promise.resolve<SearchResult>({facilities:[],regions:[],total:0,page:input.page,available:false,notices:["시설 정보를 불러오는 중입니다."]}),mapSubtypes()]);
+  return <MapExplorer shareBaseUrl={siteUrl()} showHeading={showHeading} key={JSON.stringify(input)} initial={result} input={input} subtypes={subtypes}/>;
 }
