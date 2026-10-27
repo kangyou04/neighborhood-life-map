@@ -225,3 +225,11 @@ body:has(.map-layout){--line:#dce4de;--soft:#f6f8f5;--muted:#58695f}
 .phone-copy{flex-wrap:wrap}.phone-copy>a{user-select:text}.phone-copy .copy-failure{flex-basis:100%;color:#71401f;font-size:12px;line-height:1.6}
 
 .map-loading{padding:20px 4px;color:var(--muted);font-size:13px}
+
+/* Hallmark polish: preserve the map layout and brand; clarify card reading order. */
+:root{--facility-action-size:13px;--facility-note-size:12px}
+.facility-card .facility-actions a,.facility-card .facility-actions button{font-size:var(--facility-action-size);min-height:44px}
+.facility-card .facility-address{color:var(--ink)}
+.facility-card .facility-category{margin-bottom:8px}
+.facility-card .facility-fee{margin-top:8px;color:var(--green);font-weight:600}
+.facility-fee-description{display:block;color:var(--muted);font-weight:400;font-size:var(--facility-note-size);line-height:1.6}
